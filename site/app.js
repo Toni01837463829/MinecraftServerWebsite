@@ -188,6 +188,7 @@ function build({ players, online, servers, clans, clanMembers }) {
         trades: Number(r.villager_trades || 0),
         crafted: Number(r.items_crafted || 0),
         diamonds: Number(r.diamonds_mined || 0),
+        debris: Number(r.ancient_debris_mined || 0),
         online: !!o,
         afk: !!o && !!o.afk,
         world: o ? o.world : "",
@@ -279,11 +280,19 @@ function notices() {
   return "";
 }
 
+/** Places 1 to 3 get a pixel-art trophy in gold, silver and bronze, the others their number. */
+function rank(i) {
+  const trophy = ["trophy_gold", "trophy_silver", "trophy_bronze"][i];
+  return trophy && window.ICONS && window.ICONS[trophy]
+    ? `<span class="rank" title="${i + 1}. Platz">${window.ICONS[trophy]}</span>`
+    : `<span class="rank">${i + 1}</span>`;
+}
+
 function board(title, key, show, color = "", iconName = "") {
   const top = [...state.players].filter(p => p[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 5);
   const max = top.length ? top[0][key] : 1;
   const rows = top.map((p, i) => `<li>
-      <a href="#/player/${esc(p.uuid)}"><span class="rank">${i + 1}</span>${head(p.uuid, "head sm", 64, p.name)}
+      <a href="#/player/${esc(p.uuid)}">${rank(i)}${head(p.uuid, "head sm", 64, p.name)}
         <span class="name">${clanTag(p.clan)}${esc(p.name)}</span><span class="amount">${show(p[key])}</span></a>
       <div class="bar"><span style="width:${Math.max(4, Math.round(p[key] / max * 100))}%"></span></div></li>`).join("");
   return `<section class="card"><h2><span class="title">${icon(iconName)}${esc(title)}</span></h2>${rows ? `<ol class="board ${color}">${rows}</ol>` : `<p class="empty">Noch niemand.</p>`}</section>`;
@@ -322,6 +331,9 @@ function homePage() {
       ${board("Meiste Achievements", "advancements", num, "", "golden_apple")}
       ${board("Meiste Strecke gereist", "distance", distance, "", "compass")}
       ${board("Meiste Diamanten abgebaut", "diamonds", num, "blue", "diamond")}
+      ${board("Meisten Antiken Schutt abgebaut", "debris", num, "", "ancient_debris")}
+      ${board("Meiste Dorfbewohner-Handel", "trades", num, "", "emerald")}
+      ${board("Meiste Tiere gezüchtet", "bred", num, "", "wheat")}
       ${board("Meiste Tode", "deaths", num, "red", "totem")}
     </div>`;
 }
@@ -404,6 +416,7 @@ function playerPage(uuid) {
         stat("Blöcke gesetzt", num(p.blocksPlaced)),
         stat("Blöcke abgebaut", num(p.blocksBroken)),
         stat("Diamanten abgebaut", num(p.diamonds), "blue"),
+        stat("Antiker Schutt abgebaut", num(p.debris)),
         stat("Items gecraftet", num(p.crafted)),
       ])}
       ${statGroup("Kampf", [
@@ -492,7 +505,7 @@ const COMMANDS = [
     ["/unlockmob", "Schau einen gesperrten Mob an: er kann wieder ganz normal verschwinden. Geht nur bei Mobs, die du selbst gesperrt hast (Admins dürfen alle entsperren).", "Alle"],
   ]},
   { title: "Statistiken", intro: "Alles, was du im Spiel siehst, steht auch hier auf der Webseite.", list: [
-    ["/stats", "Zeigt deine Spielzeit (und davon aktive Zeit), längste Sitzung, Logins, gesetzte und abgebaute Blöcke, gecraftete Items, abgebaute Diamanten, getötete Mobs, Tode, Achievements, zurückgelegte Strecke, gefangene Fische, gezüchtete Tiere und Handel mit Dorfbewohnern. Auch als /playtime.", "Alle"],
+    ["/stats", "Zeigt deine Spielzeit (und davon aktive Zeit), längste Sitzung, Logins, gesetzte und abgebaute Blöcke, gecraftete Items, abgebaute Diamanten und Antiken Schutt, getötete Mobs, Tode, Achievements, zurückgelegte Strecke, gefangene Fische, gezüchtete Tiere und Handel mit Dorfbewohnern. Auch als /playtime.", "Alle"],
     ["/clyro", "Zeigt alle Befehle mit kurzer Erklärung im Chat. Auch als /cl.", "Alle"],
   ]},
   { title: "Admins", intro: "Nur für Admins (Operatoren) des Servers.", list: [

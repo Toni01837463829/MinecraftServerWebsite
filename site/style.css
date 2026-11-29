@@ -176,6 +176,8 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 16px; }
 .board li a:hover { background: var(--soft); }
 .rank { flex: none; font-family: var(--mc); font-weight: 700; width: 22px; text-align: center; color: var(--muted); font-size: 13px; }
 .board li:first-child .rank { color: var(--gold); }
+/* Pixel-art trophies for places 1 to 3. */
+.rank .trophy { display: block; width: 22px; height: 22px; image-rendering: pixelated; }
 /* Long names get "..." at the end, so the amount on the right always fits inside the card. */
 .board .name { flex: 1 1 auto; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .board .amount { flex: none; margin-left: auto; font-family: var(--mc); font-size: 14px; white-space: nowrap; }
