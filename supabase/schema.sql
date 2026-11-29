@@ -35,6 +35,8 @@ alter table public.players add column if not exists villager_trades bigint not n
 alter table public.players add column if not exists items_crafted bigint not null default 0;
 -- Diamond ores mined (plugin version 2.4, from Minecraft's own statistics).
 alter table public.players add column if not exists diamonds_mined bigint not null default 0;
+-- Ancient debris mined (plugin version 2.5, from Minecraft's own statistics).
+alter table public.players add column if not exists ancient_debris_mined bigint not null default 0;
 
 -- Who is online right now.
 create table if not exists public.online_players (
