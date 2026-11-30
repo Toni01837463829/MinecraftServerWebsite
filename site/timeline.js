@@ -1,10 +1,10 @@
 // Online timeline on the Übersicht page: how many players were online, as a green line with one point
 // every 5 minutes (when zoomed far out: one point per hour or day). Scroll through time by dragging (or the
 // arrow buttons), zoom with the mouse wheel, two fingers or the + / - buttons. Hovering (or tapping) a point
-// shows who was online then.
+// shows how many players were online then. Names are never shown or even read (Toni wants it private).
 //
 // The data comes from the table online_history in Supabase. The plugin (version 2.6 and newer) writes one
-// row every 5 minutes: { time, online_count, players: [{ uuid, name, afk }] }.
+// row every 5 minutes; the website only reads time and online_count.
 "use strict";
 
 window.Timeline = (() => {
@@ -18,7 +18,7 @@ window.Timeline = (() => {
   const PAD = { left: 34, right: 8, top: 10, bottom: 38 };
 
   const st = {
-    samples: new Map(),  // time -> { count, players }
+    samples: new Map(),  // time -> { count }
     sorted: [],          // sample times, oldest first
     loadedFrom: Infinity, loadedTo: 0,
     earliest: null,      // oldest row in Supabase (null = none yet)
@@ -26,7 +26,6 @@ window.Timeline = (() => {
     view: null,          // { start, end } in millis
     hover: null, pinned: false,
   };
-  let pinnedAt = 0;
   let root = null, canvas, ctx, tip, info, buckets = [], layout = null;
 
   // ---------------------------------------------------------------- reading
@@ -53,15 +52,14 @@ window.Timeline = (() => {
 
   function add(list) {
     for (const r of list) {
-      const players = Array.isArray(r.players) ? r.players : [];
-      st.samples.set(Number(r.time), { count: Number(r.online_count ?? players.length), players });
+      st.samples.set(Number(r.time), { count: Number(r.online_count) || 0 });
     }
     st.sorted = [...st.samples.keys()].sort((a, b) => a - b);
   }
 
   /** Reads [from, to) unless it is already there. */
   async function load(from, to) {
-    add(await rows(`select=*&time=gte.${Math.floor(from)}&time=lt.${Math.ceil(to)}&order=time`));
+    add(await rows(`select=time,online_count&time=gte.${Math.floor(from)}&time=lt.${Math.ceil(to)}&order=time`));
     st.loadedFrom = Math.min(st.loadedFrom, from);
     st.loadedTo = Math.max(st.loadedTo, to);
   }
@@ -185,22 +183,12 @@ window.Timeline = (() => {
     const out = [];
     for (let t = floorTo(st.view.start, size); t < st.view.end; t = nextTick(t, size)) {
       const end = nextTick(t, size);
-      const people = new Map();
       let max = 0, samples = 0;
       for (let i = firstAt(t); i < st.sorted.length && st.sorted[i] < end; i++) {
-        const s = st.samples.get(st.sorted[i]);
         samples++;
-        max = Math.max(max, s.count);
-        for (const p of s.players) {
-          const key = p.uuid || p.name;
-          const seen = people.get(key) || { uuid: p.uuid, name: p.name, samples: 0, afk: 0 };
-          seen.samples++;
-          if (p.afk) seen.afk++;
-          seen.name = p.name;
-          people.set(key, seen);
-        }
+        max = Math.max(max, st.samples.get(st.sorted[i]).count);
       }
-      out.push({ start: t, end, max, samples, people: [...people.values()].sort((a, b) => b.samples - a.samples || a.name.localeCompare(b.name)) });
+      out.push({ start: t, end, max, samples });
     }
     return out;
   }
@@ -405,10 +393,9 @@ window.Timeline = (() => {
     // Summary of what is shown.
     const shown = buckets.filter(b => b.start < now);
     const peak = Math.max(0, ...shown.map(b => b.max));
-    const names = new Set(shown.flatMap(b => b.people.map(p => p.uuid || p.name)));
     const unit = size === STEP ? "alle 5 Min." : size === HOUR ? "pro Stunde" : "pro Tag";
-    info.textContent = nothing ? "" : `Ein Punkt ${unit} · höchstens ${peak} gleichzeitig · ${names.size} ${names.size === 1 ? "Spieler" : "verschiedene Spieler"}`;
-    canvas.setAttribute("aria-label", `Spieler online von ${dayLabel(start)} ${clock(start)} bis ${dayLabel(end)} ${clock(end)}: höchstens ${peak} gleichzeitig, ${names.size} verschiedene Spieler.`);
+    info.textContent = nothing ? "" : `Ein Punkt ${unit} · höchstens ${peak} gleichzeitig`;
+    canvas.setAttribute("aria-label", `Spieler online von ${dayLabel(start)} ${clock(start)} bis ${dayLabel(end)} ${clock(end)}: höchstens ${peak} gleichzeitig.`);
     root.querySelectorAll(".tl-presets button").forEach(btn => {
       btn.classList.toggle("active", Math.abs((end - start) - Number(btn.dataset.span)) < STEP && end >= Date.now() - STEP);
     });
@@ -429,27 +416,14 @@ window.Timeline = (() => {
     return `${dayLabel(b.start)}, ${clock(b.start)} Uhr`;
   }
 
-  function minutes(samples) {
-    const m = samples * 5;
-    return m >= 60 ? `${Math.floor(m / 60)} Std${m % 60 ? ` ${m % 60} Min` : ""}` : `${m} Min`;
-  }
-
   function drawTip() {
     const b = st.hover;
     if (!b || !layout) { tip.hidden = true; return; }
-    const esc = window.esc, head = window.head;
-    const shown = b.people.slice(0, 10);
-    let body;
-    if (!b.samples) {
-      body = `<p class="tl-none">${b.start > Date.now() ? "Noch nicht passiert." : "Keine Daten (Server aus)."}</p>`;
-    } else if (!b.people.length) {
-      body = `<p class="tl-none">Niemand online.</p>`;
-    } else {
-      body = `<ul>${shown.map(p => `<li><a href="#/player/${esc(p.uuid)}">${head(p.uuid, "head sm", 64, p.name)}<span class="tl-name">${esc(p.name)}</span>
-        <span class="tl-time">${[p.afk > p.samples / 2 ? "AFK" : "", b.end - b.start > STEP ? minutes(p.samples) : ""].filter(Boolean).join(" · ")}</span></a></li>`).join("")}</ul>
-        ${b.people.length > shown.length ? `<p class="tl-more">und ${b.people.length - shown.length} weitere</p>` : ""}`;
-    }
-    tip.innerHTML = `<div class="tl-tip-head"><b>${esc(rangeText(b))}</b>${b.max ? `<span>${b.end - b.start > STEP && b.max > 1 ? "bis zu " : ""}${b.max} online</span>` : ""}</div>${body}`;
+    // Only how many were online, never who (Toni wants it private).
+    const count = !b.samples ? (b.start > Date.now() ? "Noch nicht passiert" : "Keine Daten (Server aus)")
+      : !b.max ? "Niemand online"
+      : `${b.end - b.start > STEP && b.max > 1 ? "bis zu " : ""}${b.max} Spieler online`;
+    tip.innerHTML = `<b>${window.esc(rangeText(b))}</b><span class="${b.max ? "tl-count" : "tl-none"}">${window.esc(count)}</span>`;
     tip.hidden = false;
     const wrap = canvas.parentElement.getBoundingClientRect();
     const cx = layout.x(layout.size === STEP ? b.start : (b.start + b.end) / 2);
@@ -533,13 +507,12 @@ window.Timeline = (() => {
       pointers.delete(e.pointerId);
       canvas.classList.remove("dragging");
       if (drag && !drag.moved && !drag.pinch) {
-        // A tap or click (without dragging) pins the tooltip, so the names can be clicked.
+        // A tap or click (without dragging) pins the tooltip.
         const before = st.pinned ? st.hover : null;
         hoverAt(e.clientX);
         // Tapping the same point again closes it.
         if (before && st.hover && before.start === st.hover.start) { st.hover = null; st.pinned = false; }
         else st.pinned = !!st.hover;
-        pinnedAt = Date.now();
         draw();
       }
       if (pointers.size === 0) drag = null;
@@ -564,8 +537,6 @@ window.Timeline = (() => {
       if (st.pinned && root && !root.contains(e.target)) { st.pinned = false; st.hover = null; draw(); }
     });
 
-    // The tap that opens the tooltip must not also click a name in it (it can appear under the finger).
-    tip.addEventListener("click", e => { if (Date.now() - pinnedAt < 500) e.preventDefault(); });
     root.addEventListener("click", e => {
       const btn = e.target.closest("button");
       if (!btn || !st.view) return;

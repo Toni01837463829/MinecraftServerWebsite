@@ -3,7 +3,7 @@
 The stats website for our Minecraft server (MineHosting). It reads the stats live from **Supabase** and shows:
 
 - who is **online** right now (and who is AFK),
-- an **online timeline** ("Online-Verlauf"): how many players were online, a green line with one point every 5 minutes. Drag to scroll, mouse wheel or two fingers to zoom, hover or tap the line to see who was online. Needs plugin 2.6 and the table `online_history` from `supabase/schema.sql`.
+- an **online timeline** ("Online-Verlauf"): how many players were online, a green line with one point every 5 minutes. Drag to scroll, mouse wheel or two fingers to zoom, hover or tap the line to see how many were online at that time (no names, for privacy). Needs plugin 2.6 and the table `online_history` from `supabase/schema.sql`.
 - a **Ruhmeshalle** (hall of fame) on the start page: places 1, 2 and 3 on every top list give a trophy, and the players with the most trophies are on top,
 - a **Rankings** page with all top lists ("Meiste ..."): most playtime, top builders, top miners, monster hunters, most advancements and more,
 - a **players** page with every player (sortable and searchable) and a page for each player,

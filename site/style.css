@@ -350,20 +350,12 @@ footer {
 .tl-plot canvas { display: block; width: 100%; height: 240px; touch-action: pan-y; cursor: grab; border-radius: 8px; }
 .tl-plot canvas.dragging { cursor: grabbing; }
 .tl-tip {
-  position: absolute; z-index: 2; width: 250px; max-width: 100%;
+  position: absolute; z-index: 2; max-width: 100%; white-space: nowrap; pointer-events: none;
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
-  padding: 10px 12px; font-size: 13px;
+  padding: 8px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 2px;
 }
-.tl-tip-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
-.tl-tip-head span { color: var(--green); font-weight: 600; white-space: nowrap; }
-.tl-tip ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
-.tl-tip li a { display: flex; align-items: center; gap: 8px; padding: 3px 4px; border-radius: 8px; min-width: 0; }
-.tl-tip li a:hover { background: var(--soft); }
-.tl-tip .head.sm { width: 22px; height: 22px; border-radius: 6px; }
-.tl-name { font-weight: 600; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tl-time { color: var(--muted); font-size: 12px; white-space: nowrap; }
-.tl-none, .tl-more { margin: 0; color: var(--muted); }
-.tl-more { margin-top: 4px; font-size: 12px; }
+.tl-count { color: var(--green); font-weight: 600; }
+.tl-none { color: var(--muted); }
 .tl-help { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
 
 @media (max-width: 620px) {
