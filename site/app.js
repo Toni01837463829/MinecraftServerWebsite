@@ -91,9 +91,9 @@ function statusPill(p) {
   return `<span class="pill offline">${esc(ago(p.lastSeen))}</span>`;
 }
 
-/** A pixel-art item icon from icons.js, or nothing. */
+/** A real 16x16 Minecraft texture from textures/, or nothing. */
 function icon(name) {
-  return (name && window.ICONS && window.ICONS[name]) || "";
+  return name ? `<img class="icon" src="textures/${name}.png" width="16" height="16" alt="">` : "";
 }
 
 function stat(label, value, color = "", title = "", iconName = "") {
