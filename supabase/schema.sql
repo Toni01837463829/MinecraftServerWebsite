@@ -76,12 +76,21 @@ create table if not exists public.server_status (
   updated_at bigint not null default 0
 );
 
+-- Timeline: who was online, one row every 5 minutes (plugin version 2.6). time = the 5-minute mark in
+-- milliseconds, players = a list like [{"uuid": "...", "name": "Sasuge", "afk": false}].
+-- The plugin deletes rows older than one year by itself.
+create table if not exists public.online_history (
+  time bigint primary key,
+  online_count integer not null default 0,
+  players jsonb not null default '[]'::jsonb
+);
+
 -- Access rights. New Supabase projects don't open new tables to the API automatically, so this is needed.
 grant usage on schema public to anon, authenticated, service_role;
-grant select on public.players, public.online_players, public.clans, public.clan_members, public.server_status
-  to anon, authenticated;
-grant all on public.players, public.online_players, public.clans, public.clan_members, public.server_status
-  to service_role;
+grant select on public.players, public.online_players, public.clans, public.clan_members, public.server_status,
+  public.online_history to anon, authenticated;
+grant all on public.players, public.online_players, public.clans, public.clan_members, public.server_status,
+  public.online_history to service_role;
 
 -- Row Level Security: everyone may read, nobody may write with the publishable key.
 -- (The secret key skips these rules, that's how the plugin can write.)
@@ -90,6 +99,7 @@ alter table public.online_players enable row level security;
 alter table public.clans enable row level security;
 alter table public.clan_members enable row level security;
 alter table public.server_status enable row level security;
+alter table public.online_history enable row level security;
 
 drop policy if exists "Everyone can read" on public.players;
 create policy "Everyone can read" on public.players for select to anon, authenticated using (true);
@@ -101,6 +111,8 @@ drop policy if exists "Everyone can read" on public.clan_members;
 create policy "Everyone can read" on public.clan_members for select to anon, authenticated using (true);
 drop policy if exists "Everyone can read" on public.server_status;
 create policy "Everyone can read" on public.server_status for select to anon, authenticated using (true);
+drop policy if exists "Everyone can read" on public.online_history;
+create policy "Everyone can read" on public.online_history for select to anon, authenticated using (true);
 
 -- Tell the API about the new tables right away.
 notify pgrst, 'reload schema';

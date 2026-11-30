@@ -268,6 +268,7 @@ function render(navigated = true) {
   else if (page === "clans") app.innerHTML = notices() + clansPage();
   else if (page === "info") app.innerHTML = infoPage();
   else app.innerHTML = notices() + homePage();
+  if (window.Timeline) window.Timeline.mount();
 }
 
 /** Messages for the server owner: not set up yet, or the last update failed. */
@@ -401,6 +402,7 @@ function homePage() {
       <h2><span class="title">${icon("ender_eye")}Online</span> <span class="hint">${s.up ? "um " + time(s.updatedAt) : "Server offline"}</span></h2>
       ${onlineList ? `<ul class="people wide">${onlineList}</ul>` : `<p class="empty">${s.up ? "Gerade ist niemand online." : "Der Server ist offline."}</p>`}
     </section>
+    ${window.Timeline ? window.Timeline.slot() : ""}
     <section class="card">
       <h2><span class="title">${window.ICONS?.trophy_gold || ""}Ruhmeshalle</span> <a class="hint" href="#/rankings">Pokale aus allen Rankings →</a></h2>
       <p class="fame-intro">Platz 1, 2 und 3 in jedem Ranking gibt einen Pokal. Wer die meisten Pokale hat, steht oben.</p>

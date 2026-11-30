@@ -39,3 +39,28 @@ insert into online_players select v.* from t, lateral (values
 
 insert into server_status select 1, 'Testserver (Docker)', '26.3', 20, 3, t.now from t
 on conflict (id) do update set updated_at = excluded.updated_at;
+
+-- Online timeline: 30 days, one row every 5 minutes. Each demo player plays most days in the
+-- evening (some also in the afternoon), at a slightly different time every day.
+insert into online_history (time, online_count, players)
+select s.time, count(p.uuid), coalesce(jsonb_agg(jsonb_build_object('uuid', p.uuid, 'name', p.name, 'afk', p.afk))
+  filter (where p.uuid is not null), '[]'::jsonb)
+from (select (t.now / 300000) * 300000 - g * 300000::bigint as time from t, generate_series(0, 30 * 288) g) s
+left join lateral (
+  select d.uuid, d.name, (abs(hashtext(d.name || (s.time / 3600000)::text)::bigint) % 7 = 0) as afk
+  from (values
+    ('11111111-1111-4111-8111-111111111111'::uuid, 'Baumeisterin', 17, 5),
+    ('22222222-2222-4222-8222-222222222222'::uuid, 'Steinbrecher', 18, 4),
+    ('33333333-3333-4333-8333-333333333333'::uuid, 'Farmerin',     14, 3),
+    ('44444444-4444-4444-8444-444444444444'::uuid, 'Nachtwache',   21, 4),
+    ('55555555-5555-4555-8555-555555555555'::uuid, 'Entdecker',    16, 3),
+    ('66666666-6666-4666-8666-666666666666'::uuid, 'Neuling',      19, 2)
+  ) d(uuid, name, from_hour, hours)
+  -- hour of the day (UTC) and a day number, and a "random" number per player and day
+  cross join lateral (select ((s.time / 3600000) % 24)::int as hour, (s.time / 86400000)::bigint as day) h
+  cross join lateral (select abs(hashtext(d.name || h.day::text)::bigint) as r) x
+  where x.r % 5 <> 0                                                  -- skips about one day in five
+    and ((h.hour - d.from_hour - (x.r % 3) + 24) % 24) < d.hours + (x.r % 2)
+) p on true
+group by s.time
+on conflict do nothing;
