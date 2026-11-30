@@ -354,6 +354,8 @@ footer {
   background: var(--card); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow);
   padding: 8px 12px; font-size: 13px; display: flex; flex-direction: column; gap: 2px;
 }
+/* display:flex above would otherwise beat the hidden attribute and leave an empty box below the chart. */
+.tl-tip[hidden] { display: none; }
 .tl-count { color: var(--green); font-weight: 600; }
 .tl-none { color: var(--muted); }
 .tl-help { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
