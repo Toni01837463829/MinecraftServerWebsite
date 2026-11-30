@@ -307,6 +307,7 @@ const BOARDS = [
   { title: "Meisten Antiken Schutt abgebaut", key: "debris", show: num, icon: "ancient_debris" },
   { title: "Meiste Dorfbewohner-Handel", key: "trades", show: num, icon: "emerald" },
   { title: "Meiste Tiere gezüchtet", key: "bred", show: num, icon: "wheat" },
+  { title: "Meiste Items hergestellt", key: "crafted", show: num, icon: "crafting_table" },
   { title: "Meiste Tode", key: "deaths", show: num, color: "red", icon: "totem" },
 ];
 
