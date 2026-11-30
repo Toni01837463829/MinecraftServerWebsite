@@ -91,9 +91,9 @@ function statusPill(p) {
   return `<span class="pill offline">${esc(ago(p.lastSeen))}</span>`;
 }
 
-/** A pixel-art item icon from icons.js, or nothing. */
+/** A real 16x16 Minecraft texture from textures/, or nothing. */
 function icon(name) {
-  return (name && window.ICONS && window.ICONS[name]) || "";
+  return name ? `<img class="icon" src="textures/${name}.png" width="16" height="16" alt="">` : "";
 }
 
 function stat(label, value, color = "", title = "", iconName = "") {
@@ -328,7 +328,7 @@ function homePage() {
       ${board("Meiste Blöcke platziert", "blocksPlaced", num, "", "bricks")}
       ${board("Meiste Blöcke abgebaut", "blocksBroken", num, "", "diamond_pickaxe")}
       ${board("Meiste Monster getötet", "mobKills", num, "", "zombie_head")}
-      ${board("Meiste Achievements", "advancements", num, "", "golden_apple")}
+      ${board("Meiste Achievements", "advancements", num, "", "nether_star")}
       ${board("Meiste Strecke gereist", "distance", distance, "", "compass")}
       ${board("Meiste Diamanten abgebaut", "diamonds", num, "blue", "diamond")}
       ${board("Meisten Antiken Schutt abgebaut", "debris", num, "", "ancient_debris")}
