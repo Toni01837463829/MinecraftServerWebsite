@@ -328,7 +328,7 @@ function homePage() {
       ${board("Meiste Blöcke platziert", "blocksPlaced", num, "", "bricks")}
       ${board("Meiste Blöcke abgebaut", "blocksBroken", num, "", "diamond_pickaxe")}
       ${board("Meiste Monster getötet", "mobKills", num, "", "zombie_head")}
-      ${board("Meiste Achievements", "advancements", num, "", "golden_apple")}
+      ${board("Meiste Achievements", "advancements", num, "", "nether_star")}
       ${board("Meiste Strecke gereist", "distance", distance, "", "compass")}
       ${board("Meiste Diamanten abgebaut", "diamonds", num, "blue", "diamond")}
       ${board("Meisten Antiken Schutt abgebaut", "debris", num, "", "ancient_debris")}
