@@ -264,6 +264,7 @@ function render(navigated = true) {
   state.page = page;
   if (page === "players") { app.innerHTML = notices() + playersPage(); drawPlayerRows(); }
   else if (page === "player") app.innerHTML = playerPage(id);
+  else if (page === "rankings") app.innerHTML = notices() + rankingsPage();
   else if (page === "clans") app.innerHTML = notices() + clansPage();
   else if (page === "info") app.innerHTML = infoPage();
   else app.innerHTML = notices() + homePage();
@@ -281,21 +282,97 @@ function notices() {
 }
 
 /** Places 1 to 3 get a pixel-art trophy in gold, silver and bronze, the others their number. */
-function rank(i) {
-  const trophy = ["trophy_gold", "trophy_silver", "trophy_bronze"][i];
+function rank(place) {
+  const trophy = TROPHIES[place - 1];
   return trophy && window.ICONS && window.ICONS[trophy]
-    ? `<span class="rank" title="${i + 1}. Platz">${window.ICONS[trophy]}</span>`
-    : `<span class="rank">${i + 1}</span>`;
+    ? `<span class="rank" title="${place}. Platz">${window.ICONS[trophy]}</span>`
+    : `<span class="rank">${place}</span>`;
 }
 
-function board(title, key, show, color = "", iconName = "") {
-  const top = [...state.players].filter(p => p[key] > 0).sort((a, b) => b[key] - a[key]).slice(0, 5);
-  const max = top.length ? top[0][key] : 1;
-  const rows = top.map((p, i) => `<li>
-      <a href="#/player/${esc(p.uuid)}">${rank(i)}${head(p.uuid, "head sm", 64, p.name)}
+const TROPHIES = ["trophy_gold", "trophy_silver", "trophy_bronze"];
+// How many players each leaderboard shows.
+const TOP = 5;
+
+// All "Meiste ..." leaderboards, in the order of the Rankings page. Places 1 to 3 on each of them are the
+// trophies that count for the Ruhmeshalle (Hall of Fame) on the Übersicht page.
+const BOARDS = [
+  { title: "Meiste Spielzeit", key: "playtime", show: duration, icon: "clock" },
+  { title: "Meiste Blöcke platziert", key: "blocksPlaced", show: num, icon: "bricks" },
+  { title: "Meiste Blöcke abgebaut", key: "blocksBroken", show: num, icon: "diamond_pickaxe" },
+  { title: "Meiste Monster getötet", key: "mobKills", show: num, icon: "zombie_head" },
+  { title: "Meiste Achievements", key: "advancements", show: num, icon: "nether_star" },
+  { title: "Meiste Strecke gereist", key: "distance", show: distance, icon: "compass" },
+  { title: "Meiste Diamanten abgebaut", key: "diamonds", show: num, color: "blue", icon: "diamond" },
+  { title: "Meisten Antiken Schutt abgebaut", key: "debris", show: num, icon: "ancient_debris" },
+  { title: "Meiste Dorfbewohner-Handel", key: "trades", show: num, icon: "emerald" },
+  { title: "Meiste Tiere gezüchtet", key: "bred", show: num, icon: "wheat" },
+  { title: "Meiste Tode", key: "deaths", show: num, color: "red", icon: "totem" },
+];
+
+/**
+ * Everyone with more than 0 for this stat, best first, each with their place. Players with the same amount
+ * share the place (two with the most are both 1st, the next one is 3rd), so equal players get the same trophy.
+ */
+function ranking(key) {
+  const sorted = state.players.filter(p => p[key] > 0)
+    .sort((a, b) => b[key] - a[key] || a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+  let place = 0;
+  return sorted.map((player, i) => {
+    if (i === 0 || player[key] !== sorted[i - 1][key]) place = i + 1;
+    return { player, place };
+  });
+}
+
+function board({ title, key, show, color = "", icon: iconName = "" }) {
+  const top = ranking(key).slice(0, TOP);
+  const max = top.length ? top[0].player[key] : 1;
+  const rows = top.map(({ player: p, place }) => `<li>
+      <a href="#/player/${esc(p.uuid)}">${rank(place)}${head(p.uuid, "head sm", 64, p.name)}
         <span class="name">${clanTag(p.clan)}${esc(p.name)}</span><span class="amount">${show(p[key])}</span></a>
       <div class="bar"><span style="width:${Math.max(4, Math.round(p[key] / max * 100))}%"></span></div></li>`).join("");
   return `<section class="card"><h2><span class="title">${icon(iconName)}${esc(title)}</span></h2>${rows ? `<ol class="board ${color}">${rows}</ol>` : `<p class="empty">Noch niemand.</p>`}</section>`;
+}
+
+/**
+ * Ruhmeshalle: every player with at least one trophy (place 1, 2 or 3 on any leaderboard).
+ * Order: more trophies first. Same number: more 1st places, then more 2nd places, then more 3rd places.
+ * Still the same: more 4th places, then more 5th places, and so on (the whole ranking counts, not only
+ * the top 5 that the boards show). Players who are still equal share the place.
+ */
+function hallOfFame() {
+  const byUuid = new Map();
+  for (const b of BOARDS) {
+    for (const { player, place } of ranking(b.key)) {
+      if (!byUuid.has(player.uuid)) byUuid.set(player.uuid, { player, places: [], trophies: [] });
+      const entry = byUuid.get(player.uuid);
+      entry.places[place] = (entry.places[place] || 0) + 1;
+      if (place <= 3) entry.trophies.push({ place, board: b });
+    }
+  }
+  const compare = (a, b) => {
+    if (b.trophies.length !== a.trophies.length) return b.trophies.length - a.trophies.length;
+    for (let i = 1; i < Math.max(a.places.length, b.places.length); i++) {
+      const diff = (b.places[i] || 0) - (a.places[i] || 0);
+      if (diff) return diff;
+    }
+    return 0;
+  };
+  const list = [...byUuid.values()].filter(e => e.trophies.length)
+    .sort((a, b) => compare(a, b) || a.player.name.toLowerCase().localeCompare(b.player.name.toLowerCase()));
+  list.forEach((e, i) => { e.place = i > 0 && compare(list[i - 1], e) === 0 ? list[i - 1].place : i + 1; });
+  return list;
+}
+
+function fameRow({ player: p, place, trophies }) {
+  const count = n => trophies.filter(t => t.place === n).length;
+  const medals = [1, 2, 3].map(n => `<span class="medal${count(n) ? "" : " none"}" title="${count(n)}× ${n}. Platz">${window.ICONS?.[TROPHIES[n - 1]] || ""}${count(n)}</span>`).join("");
+  const shelf = [...trophies].sort((a, b) => a.place - b.place).map(t =>
+    `<span class="won p${t.place}" title="${t.place}. Platz: ${esc(t.board.title)}">${icon(t.board.icon)}</span>`).join("");
+  return `<li><a href="#/player/${esc(p.uuid)}">
+      ${rank(place)}${head(p.uuid, "head", 64, p.name)}
+      <span class="who"><span class="name">${clanTag(p.clan)}${esc(p.name)}</span><span class="shelf">${shelf}</span></span>
+      <span class="medals">${medals}</span>
+      <span class="total"><b>${trophies.length}</b><small>${trophies.length === 1 ? "Pokal" : "Pokale"}</small></span></a></li>`;
 }
 
 function homePage() {
@@ -306,6 +383,7 @@ function homePage() {
   const onlineList = online.map(p => `<li><a href="#/player/${esc(p.uuid)}">${head(p.uuid, "head", 64, p.name)}
       <span class="name">${clanTag(p.clan)}${esc(p.name)}</span>
       <span class="meta">${p.afk ? `<span class="pill afk"><span class="dot"></span>AFK</span>` : esc(p.world)}</span></a></li>`).join("");
+  const fame = hallOfFame();
   const join = s.address ? `<p>Spiel mit: <span class="join">${esc(s.address)}</span></p>` : `<p>Was gerade auf dem Server los ist.</p>`;
   return `
     <div class="page-head"><h1>Übersicht</h1>${join}</div>
@@ -319,23 +397,21 @@ function homePage() {
       ${stat("Mob-Kills", num(sum("mobKills")), "", "", "iron_sword")}
       ${stat("Tode", num(sum("deaths")), "red", "", "skeleton_skull")}
     </div>
-    <div class="grid">
-      <section class="card">
-        <h2><span class="title">${icon("ender_eye")}Online</span> <span class="hint">${s.up ? "um " + time(s.updatedAt) : "Server offline"}</span></h2>
-        ${onlineList ? `<ul class="people">${onlineList}</ul>` : `<p class="empty">${s.up ? "Gerade ist niemand online." : "Der Server ist offline."}</p>`}
-      </section>
-      ${board("Meiste Spielzeit", "playtime", duration, "", "clock")}
-      ${board("Meiste Blöcke platziert", "blocksPlaced", num, "", "bricks")}
-      ${board("Meiste Blöcke abgebaut", "blocksBroken", num, "", "diamond_pickaxe")}
-      ${board("Meiste Monster getötet", "mobKills", num, "", "zombie_head")}
-      ${board("Meiste Achievements", "advancements", num, "", "nether_star")}
-      ${board("Meiste Strecke gereist", "distance", distance, "", "compass")}
-      ${board("Meiste Diamanten abgebaut", "diamonds", num, "blue", "diamond")}
-      ${board("Meisten Antiken Schutt abgebaut", "debris", num, "", "ancient_debris")}
-      ${board("Meiste Dorfbewohner-Handel", "trades", num, "", "emerald")}
-      ${board("Meiste Tiere gezüchtet", "bred", num, "", "wheat")}
-      ${board("Meiste Tode", "deaths", num, "red", "totem")}
-    </div>`;
+    <section class="card">
+      <h2><span class="title">${icon("ender_eye")}Online</span> <span class="hint">${s.up ? "um " + time(s.updatedAt) : "Server offline"}</span></h2>
+      ${onlineList ? `<ul class="people wide">${onlineList}</ul>` : `<p class="empty">${s.up ? "Gerade ist niemand online." : "Der Server ist offline."}</p>`}
+    </section>
+    <section class="card">
+      <h2><span class="title">${window.ICONS?.trophy_gold || ""}Ruhmeshalle</span> <a class="hint" href="#/rankings">Pokale aus allen Rankings →</a></h2>
+      <p class="fame-intro">Platz 1, 2 und 3 in jedem Ranking gibt einen Pokal. Wer die meisten Pokale hat, steht oben.</p>
+      ${fame.length ? `<ol class="fame">${fame.map(fameRow).join("")}</ol>` : `<p class="empty">Noch hat niemand einen Pokal.</p>`}
+    </section>`;
+}
+
+function rankingsPage() {
+  return `
+    <div class="page-head"><h1>Rankings</h1><p>Die Top ${TOP} in jeder Kategorie. Platz 1 bis 3 gibt einen Pokal für die <a href="#/">Ruhmeshalle</a>.</p></div>
+    <div class="grid">${BOARDS.map(board).join("")}</div>`;
 }
 
 const columns = [

@@ -3,7 +3,8 @@
 The stats website for our Minecraft server (MineHosting). It reads the stats live from **Supabase** and shows:
 
 - who is **online** right now (and who is AFK),
-- **top lists**: most playtime, top builders, top miners, monster hunters, most advancements,
+- a **Ruhmeshalle** (hall of fame) on the start page: places 1, 2 and 3 on every top list give a trophy, and the players with the most trophies are on top,
+- a **Rankings** page with all top lists ("Meiste ..."): most playtime, top builders, top miners, monster hunters, most advancements and more,
 - a **players** page with every player (sortable and searchable) and a page for each player,
 - a **clans** page: every clan with its tag, members (owner, officers), how many are online and how much they played. The clan tag is also shown next to player names everywhere.
 - a **commands** page ("Befehle"): every command of the server, explained in German.
