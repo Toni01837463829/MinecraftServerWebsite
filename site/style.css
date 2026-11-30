@@ -152,6 +152,10 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 16px; }
 .people a:hover { background: var(--soft); }
 .people .name { font-weight: 600; }
 .people .meta { margin-left: auto; color: var(--muted); font-size: 13px; }
+/* Übersicht: the Online card is as wide as the page, so the players go into columns. */
+.people.wide { grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr)); gap: 4px 16px; }
+.people.wide a { min-width: 0; }
+.people.wide .name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 .tag {
   display: inline-block; font-family: var(--mc); font-weight: 700; font-size: 11px; line-height: 1;
@@ -186,6 +190,35 @@ main { max-width: 1120px; margin: 0 auto; padding: 28px 20px 16px; }
 .bar span { display: block; height: 100%; background: var(--green); border-radius: 4px; opacity: .7; }
 .board.red .bar span { background: var(--red); }
 .board.blue .bar span { background: var(--blue); }
+
+/* ---------------------------------------------------------------- Ruhmeshalle (Hall of Fame) */
+
+.card h2 .title > .trophy { width: 24px; height: 24px; image-rendering: pixelated; flex: none; }
+.card h2 a.hint:hover { color: var(--text); }
+.fame-intro { color: var(--muted); font-size: 14px; margin: -6px 0 12px; }
+.fame { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.fame li { min-width: 0; border-top: 1px solid #efe7da; }
+.fame li:first-child { border-top: 0; }
+.fame a { display: flex; align-items: center; gap: 12px; padding: 10px 8px; border-radius: 10px; min-width: 0; }
+.fame a:hover { background: var(--soft); }
+.fame .rank { width: 24px; }
+.fame .rank .trophy { width: 24px; height: 24px; }
+.fame .who { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; }
+.fame .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+/* One small framed item icon per trophy: which leaderboards the player is on top of. */
+.shelf { display: flex; flex-wrap: wrap; gap: 4px; }
+.won { display: inline-flex; padding: 3px; border-radius: 6px; border: 1px solid; }
+.won.p1 { background: #fbecc4; border-color: #e3b649; }
+.won.p2 { background: #eef0f3; border-color: #b9c0ca; }
+.won.p3 { background: #f6e2d2; border-color: #cf9a70; }
+.medals { flex: none; display: flex; gap: 10px; font-family: var(--mc); font-weight: 700; font-size: 14px; }
+.medal { display: inline-flex; align-items: center; gap: 4px; min-width: 38px; }
+.medal .trophy { width: 18px; height: 18px; image-rendering: pixelated; }
+.medal.none { opacity: .3; }
+.total { flex: none; display: flex; flex-direction: column; align-items: flex-end; min-width: 56px; line-height: 1.1; }
+.total b { font-family: var(--mc); font-size: 22px; }
+.total small { font-size: 12px; color: var(--muted); }
+.fame li:first-child .total b { color: var(--gold); }
 
 /* ---------------------------------------------------------------- table */
 
@@ -256,7 +289,8 @@ footer {
   .topbar-inner { flex-wrap: wrap; gap: 10px 12px; padding: 10px 16px; }
   .brand { flex: 1; }
   .tabs { order: 3; width: 100%; }
-  .tabs a { flex: 1; text-align: center; padding: 7px 8px; }
+  .tabs { gap: 2px; }
+  .tabs a { flex: 1; text-align: center; padding: 7px 4px; font-size: 13px; }
   main { padding: 20px 16px 8px; }
   .card { padding: 16px; }
   .table-wrap { margin: 0 -16px -16px; }
@@ -268,6 +302,10 @@ footer {
   .board li a { gap: 8px; padding: 7px 4px; }
   .board .amount { font-size: 13px; }
   .bar { margin: 0 4px 6px 68px; }
+  .fame a { gap: 10px; padding: 10px 4px; align-items: flex-start; }
+  .fame .rank, .fame .head { margin-top: 2px; }
+  .fame .who { flex-direction: column; align-items: flex-start; }
+  .medals { display: none; }
   .page-head h1, .profile h1 { font-size: 22px; }
   .head.xl { width: 64px; height: 64px; border-radius: 14px; }
   .search { max-width: none; }
