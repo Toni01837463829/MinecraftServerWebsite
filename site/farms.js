@@ -318,10 +318,149 @@ window.Farms = (() => {
     return new Date(ms).toLocaleString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) + " Uhr";
   }
 
-  /** Plain text with line breaks; web links become clickable. */
+  /**
+   * The farm text, with a small part of Markdown:
+   *   # Überschrift   **fett**   *kursiv*   __unterstrichen__   - Liste   1. Liste
+   * Everything is escaped first, so no HTML from the text gets onto the page. Web links become clickable.
+   * Old texts without Markdown look like before (lines and empty lines stay).
+   */
   function richText(text) {
-    return esc(text).replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)"'\]]/g,
-      url => `<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${url}</a>`);
+    const links = [];
+    const inline = line => esc(line)
+      // links first, so * and _ inside an address are left alone
+      .replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)"'\]]/g, url => {
+        links.push(`<a href="${url}" target="_blank" rel="noopener noreferrer nofollow">${url}</a>`);
+        return `\u0000${links.length - 1}\u0000`;
+      })
+      .replace(/\*\*(?=\S)(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/__(?=\S)(.+?)__/g, "<u>$1</u>")
+      .replace(/(^|[^*\w])\*(?=\S)(.+?)\*(?![*\w])/g, "$1<em>$2</em>")
+      .replace(/(^|[^_\w])_(?=\S)(.+?)_(?![_\w])/g, "$1<em>$2</em>")
+      .replace(/\u0000(\d+)\u0000/g, (_, i) => links[Number(i)]);
+    const out = [];
+    let para = [];
+    let list = null;   // { tag: "ul" | "ol", items: [] }
+    const flushPara = () => { if (para.length) out.push(`<p>${para.join("<br>")}</p>`); para = []; };
+    const flushList = () => { if (list) out.push(`<${list.tag}>${list.items.map(i => `<li>${i}</li>`).join("")}</${list.tag}>`); list = null; };
+    for (const raw of String(text || "").replace(/\r\n?/g, "\n").split("\n")) {
+      const line = raw.replace(/\s+$/, "");
+      let m;
+      if (!line.trim()) { flushPara(); flushList(); continue; }
+      if ((m = line.match(/^\s*(#{1,3})\s+(.*)$/))) {
+        flushPara(); flushList();
+        const tag = m[1].length < 3 ? "h3" : "h4";
+        out.push(`<${tag}>${inline(m[2])}</${tag}>`);
+      } else if ((m = line.match(/^\s*([-*•])\s+(.*)$/)) || (m = line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/))) {
+        flushPara();
+        const tag = /\d/.test(m[1]) ? "ol" : "ul";
+        if (!list || list.tag !== tag) { flushList(); list = { tag, items: [] }; }
+        list.items.push(inline(m[2]));
+      } else {
+        flushList();
+        para.push(inline(line));
+      }
+    }
+    flushPara(); flushList();
+    return out.join("");
+  }
+
+  // ---------------------------------------------------------------- text toolbar (Markdown)
+
+  const MD_TOOLS = [
+    { tool: "h", title: "Überschrift", label: "<b>H</b>" },
+    { tool: "b", title: "Fett (Strg+B)", label: "<b>B</b>" },
+    { tool: "i", title: "Kursiv (Strg+I)", label: "<i>I</i>" },
+    { tool: "u", title: "Unterstrichen (Strg+U)", label: "<u>U</u>" },
+    { tool: "ul", title: "Liste", label: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2"/><circle cx="4.5" cy="12" r="1.2"/><circle cx="4.5" cy="18" r="1.2"/></svg>' },
+    { tool: "ol", title: "Nummerierte Liste", label: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 6h10M10 12h10M10 18h10"/><path class="num" d="M4 4.5h1.5V9M3.5 14.2c.4-.6 2.4-.9 2.4.4 0 1-2.4 2-2.4 3.4h2.6"/></svg>' },
+  ];
+  const WRAP = { b: "**", i: "*", u: "__" };
+
+  /** Puts text into the textarea so that Strg+Z still works, and tells the form about it. */
+  function typeInto(ta, start, end, text, selStart, selEnd) {
+    ta.focus();
+    ta.setSelectionRange(start, end);
+    let done = false;
+    try { done = document.execCommand("insertText", false, text); } catch { /* old browser */ }
+    if (!done || ta.value.slice(start, start + text.length) !== text) {
+      ta.setRangeText(text, start, end, "end");
+      ta.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    ta.setSelectionRange(selStart, selEnd);
+  }
+
+  function applyTool(ta, tool) {
+    const v = ta.value;
+    let a = ta.selectionStart;
+    let b = ta.selectionEnd;
+    if (WRAP[tool]) {
+      const mark = WRAP[tool];
+      // no selection: take the word the cursor is in
+      if (a === b) {
+        while (a > 0 && /\S/.test(v[a - 1])) a--;
+        while (b < v.length && /\S/.test(v[b])) b++;
+      }
+      // keep spaces out of the marks
+      while (a < b && /\s/.test(v[a])) a++;
+      while (b > a && /\s/.test(v[b - 1])) b--;
+      const inner = v.slice(a, b);
+      const len = mark.length;
+      // already marked (inside or just around the selection): remove the marks again
+      if (inner.length >= 2 * len && inner.startsWith(mark) && inner.endsWith(mark) && !(tool === "i" && inner.startsWith("**") && !inner.startsWith("***"))) {
+        const plain = inner.slice(len, -len);
+        return typeInto(ta, a, b, plain, a, a + plain.length);
+      }
+      if (v.slice(a - len, a) === mark && v.slice(b, b + len) === mark && !(tool === "i" && (v[a - 2] === "*" || v[b + 1] === "*"))) {
+        return typeInto(ta, a - len, b + len, inner, a - len, b - len);
+      }
+      const word = inner || "Text";
+      return typeInto(ta, a, b, mark + word + mark, a + len, a + len + word.length);
+    }
+    // line tools work on every line of the selection
+    const lineStart = v.lastIndexOf("\n", a - 1) + 1;
+    let lineEnd = v.indexOf("\n", b > a && v[b - 1] === "\n" ? b - 1 : b);
+    if (lineEnd < 0) lineEnd = v.length;
+    const lines = v.slice(lineStart, lineEnd).split("\n");
+    const pattern = { h: /^#{1,3}\s+/, ul: /^\s*[-*•]\s+/, ol: /^\s*\d{1,3}[.)]\s+/ }[tool];
+    const any = /^(\s*#{1,3}\s+|\s*[-*•]\s+|\s*\d{1,3}[.)]\s+)/;
+    const filled = lines.filter(l => l.trim());
+    const allHave = filled.length > 0 && filled.every(l => pattern.test(l));
+    let n = 0;
+    const changed = lines.map(l => {
+      if (!l.trim() && lines.length > 1) return l;
+      if (allHave) return l.replace(pattern, "");
+      const bare = l.replace(any, "");
+      if (tool === "h") return "## " + bare;
+      if (tool === "ul") return "- " + bare;
+      return `${++n}. ` + bare;
+    }).join("\n");
+    const single = lines.length === 1;
+    const caret = single ? lineStart + changed.length : lineStart;
+    return typeInto(ta, lineStart, lineEnd, changed, single ? caret : lineStart, single ? caret : lineStart + changed.length);
+  }
+
+  function mdToolbar(preview) {
+    return `<div class="md-bar" role="toolbar" aria-label="Text formatieren">
+        <div class="md-tools">${MD_TOOLS.map(t => `<button type="button" class="md-btn" data-action="md" data-tool="${t.tool}" title="${t.title}" aria-label="${t.title}"${preview ? " disabled" : ""}>${t.label}</button>`).join("")}</div>
+        <div class="seg md-mode">
+          <button type="button" data-action="md-mode" data-mode="write" class="${preview ? "" : "active"}">Schreiben</button>
+          <button type="button" data-action="md-mode" data-mode="preview" class="${preview ? "active" : ""}">Vorschau</button>
+        </div>
+      </div>`;
+  }
+
+  function drawPreview() {
+    const ed = st.editor;
+    const ta = document.getElementById("f-text");
+    const box = document.getElementById("f-preview");
+    const bar = document.getElementById("f-mdbar");
+    if (!ta || !box || !bar) return;
+    bar.innerHTML = mdToolbar(ed.preview);
+    ta.hidden = !!ed.preview;
+    box.hidden = !ed.preview;
+    if (ed.preview) {
+      box.innerHTML = ed.description.trim() ? richText(ed.description) : `<p class="empty">Noch nichts geschrieben.</p>`;
+    }
   }
 
   function dimPill(dimension) {
@@ -545,6 +684,7 @@ window.Farms = (() => {
       expected: f ? f.updated : null,
       title: f ? f.title : "",
       description: f ? f.description : "",
+      preview: false,
       dimension: f ? f.dimension : "overworld",
       x: f && f.x !== null ? String(f.x) : "",
       y: f && f.y !== null ? String(f.y) : "",
@@ -618,9 +758,13 @@ window.Farms = (() => {
         </aside>
         <section class="card area-text">
           <label class="f-label" for="f-text">Anleitung</label>
-          <textarea class="input" id="f-text" data-field="description" maxlength="5000" rows="7"
-            placeholder="Wie benutzt man die Farm? Wo stellt man sich hin, wie weit weg muss man sein, wo kommen die Items raus, was muss man beachten?">${esc(ed.description)}</textarea>
-          <div class="f-foot"><span class="f-help">Links zu Videos werden anklickbar.</span><span class="f-count" id="f-count"></span></div>
+          <div class="md-box">
+            <div id="f-mdbar">${mdToolbar(ed.preview)}</div>
+            <textarea class="input" id="f-text" data-field="description" maxlength="5000" rows="7"${ed.preview ? " hidden" : ""}
+              placeholder="Wie benutzt man die Farm? Wo stellt man sich hin, wie weit weg muss man sein, wo kommen die Items raus, was muss man beachten?">${esc(ed.description)}</textarea>
+            <div class="prose md-preview" id="f-preview"${ed.preview ? "" : " hidden"}></div>
+          </div>
+          <div class="f-foot"><span class="f-help">Mit den Knöpfen oben formatieren. Links zu Videos werden anklickbar.</span><span class="f-count" id="f-count"></span></div>
           <div class="f-error" data-error="description"></div>
         </section>
         <div class="f-actions area-actions" id="f-actions"></div>
@@ -1209,6 +1353,17 @@ window.Farms = (() => {
         break;
       case "unbuild": ed.builders = ed.builders.filter(u => u !== el.dataset.uuid); markDirty(); drawBuilders(); break;
       case "focus-picker": if (e.target === el || e.target.id === "f-chips") el.querySelector("input").focus(); break;
+      case "md": {
+        const ta = document.getElementById("f-text");
+        if (ta && !ed.preview) applyTool(ta, el.dataset.tool);
+        break;
+      }
+      case "md-mode": {
+        ed.preview = el.dataset.mode === "preview";
+        drawPreview();
+        if (!ed.preview) document.getElementById("f-text")?.focus();
+        break;
+      }
       case "save": save(); break;
       case "delete": ed.confirmDelete = true; drawActions(); break;
       case "delete-no": ed.confirmDelete = false; drawActions(); break;
@@ -1287,6 +1442,27 @@ window.Farms = (() => {
         drawBuilders();
         openMenu(t);
         return;
+      }
+    }
+    // Strg+B / I / U in the farm text
+    if (t.id === "f-text" && (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && WRAP[e.key.toLowerCase()]) {
+      e.preventDefault();
+      applyTool(t, e.key.toLowerCase());
+      return;
+    }
+    // Enter on a list line: the next line gets "- " or the next number. Enter on an empty list line ends the list.
+    if (t.id === "f-text" && e.key === "Enter" && !e.shiftKey && !e.isComposing && t.selectionStart === t.selectionEnd) {
+      const v = t.value;
+      const pos = t.selectionStart;
+      const start = v.lastIndexOf("\n", pos - 1) + 1;
+      const line = v.slice(start, pos);
+      const m = line.match(/^(\s*)([-*•]|\d{1,3}[.)])\s+(.*)$/);
+      if (m) {
+        e.preventDefault();
+        if (!m[3].trim()) return typeInto(t, start, pos, "", start, start);
+        const next = /\d/.test(m[2]) ? `${parseInt(m[2], 10) + 1}${m[2].slice(-1)}` : m[2];
+        const add = `\n${m[1]}${next} `;
+        return typeInto(t, pos, pos, add, pos + add.length, pos + add.length);
       }
     }
     // Enter in a text field must not send the form.

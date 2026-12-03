@@ -10,7 +10,8 @@ The stats website for our Minecraft server (MineHosting). It reads the stats liv
 - a **clans** page: every clan with its tag, members (owner, officers), how many are online and how much they played. The clan tag is also shown next to player names everywhere.
 - a **commands** page ("Befehle"): every command of the server, explained in German.
 - a **Farms** page: every farm on the server (iron farm, creeper farm, ...) with up to 3 pictures, coordinates,
-  who built it, what it makes (like "64 Smaragd / Min.") and how to use it. **Everyone can add and edit farms**
+  who built it, what it makes (like "64 Smaragd / Min.") and how to use it (with headlines, bold, italic, underline and lists).
+  The Rankings page has a "Farm Baumeister" board: who helped build the most farms. **Everyone can add and edit farms**
   on the website, no login needed. Needs the tables `farms` and `farm_images` from `supabase/schema.sql`
   (see [Farms: pictures and storage](#farms-pictures-and-storage)).
 
