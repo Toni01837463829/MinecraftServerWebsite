@@ -1,6 +1,6 @@
--- OPTIONAL made-up demo players and clans, only to look at the website without a Minecraft server.
+-- OPTIONAL made-up demo players, clans and farms, only to look at the website without a Minecraft server.
 -- Not loaded automatically. Load them (while "docker compose up" is running) with:
---   Get-Content demo-data.sql | docker compose exec -T db psql -U postgres
+--   docker compose exec db psql -U postgres -f /demo-data.sql
 -- Remove them again with: docker compose down -v   (deletes ALL test data, also from your test server)
 -- The demo server shows as "online" for 5 minutes after loading (a real server updates it every 30 s).
 
@@ -64,3 +64,26 @@ left join lateral (
 ) p on true
 group by s.time
 on conflict do nothing;
+
+-- Three farms without pictures (add pictures on the website with "Bearbeiten").
+insert into farms (title, description, dimension, x, y, z, outputs, builders, created_at, updated_at)
+select v.title, v.description, v.dimension, v.x, v.y, v.z, v.outputs::jsonb, v.builders::uuid[], t.now - v.age * t.day, t.now - v.age * t.day
+from t, (values
+  ('Eisenfarm beim Spawn',
+   E'So benutzt du die Farm:\n\n1. Stell dich auf die Druckplatte bei den Truhen (höchstens 16 Blöcke weit weg).\n2. Die Golems fallen in die Lava, das Eisen landet über die Trichter in den Truhen.\n3. Bitte die Dorfbewohner oben nicht wegnehmen und die Betten lassen.',
+   'overworld', 212, 71, -149,
+   '[{"amount": 380, "item": "Eisenbarren", "per": "hour"}, {"amount": 15, "item": "Mohn", "per": "hour"}]',
+   '{11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}', 6),
+  ('Goldfarm im Nether',
+   E'Mit dem Schwert auf die Schwein-Zombies hauen, die oben auf der Plattform stehen. Die Beute kommt unten in der Sammelstelle an.\n\nNicht ohne Goldrüstung hingehen!',
+   'nether', 26, 200, -18,
+   '[{"amount": 3600, "item": "Goldklumpen", "per": "hour"}, {"amount": 25, "item": "Erfahrung (XP)", "per": "minute"}]',
+   '{44444444-4444-4444-8444-444444444444}', 3),
+  ('Zuckerrohrfarm am Fluss',
+   E'Läuft von allein. Einfach die Truhe leeren, wenn sie voll ist.',
+   'overworld', 540, 63, 1210,
+   '[{"amount": 1800, "item": "Zuckerrohr", "per": "hour"}]',
+   '{33333333-3333-4333-8333-333333333333}', 1)
+) v(title, description, dimension, x, y, z, outputs, builders, age)
+where not exists (select 1 from farms f where f.title = v.title)
+order by v.age desc;

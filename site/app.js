@@ -19,6 +19,16 @@ function duration(seconds) {
   return h > 0 ? `${h} h ${m} min` : `${m} min`;
 }
 
+/**
+ * For the leaderboards: hours and minutes like "46:28 h" (also above 48 hours, so the rows are easy to compare).
+ * Shorter than "46 h 28 min", so long player names next to it still fit in the card.
+ */
+function boardDuration(seconds) {
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h}:${String(m).padStart(2, "0")}<small> h</small>`;
+}
+
 /** 1234567 cm becomes "12,3 km", 85000 cm becomes "850 m". */
 function distance(cm) {
   const m = Math.floor((cm || 0) / 100);
@@ -248,20 +258,26 @@ async function load() {
 
 function route() {
   const parts = location.hash.replace(/^#\/?/, "").split("/");
-  return { page: parts[0] || "home", id: parts[1] };
+  return { page: parts[0] || "home", id: parts[1], sub: parts[2] };
 }
 
 function render(navigated = true) {
   if (!state.data) return;
-  const { page, id } = route();
-  document.querySelectorAll(".tabs a").forEach(a =>
-    a.classList.toggle("active", a.dataset.page === (page === "player" ? "players" : page)));
+  const { page, id, sub } = route();
+  const tab = { player: "players", farm: "farms" }[page] || page;
+  document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.page === tab));
   // On the players page, a refresh only redraws the table, so typing in the search box isn't interrupted.
   if (page === "players" && !navigated && state.page === "players") {
     drawPlayerRows();
     return;
   }
+  const opened = navigated || state.page !== page;
   state.page = page;
+  // Farms (farms.js) read their own tables and never redraw the form while someone types in it.
+  if (page === "farms" || page === "farm") {
+    if (window.Farms) window.Farms.render(app, { page, id, sub }, opened);
+    return;
+  }
   if (page === "players") { app.innerHTML = notices() + playersPage(); drawPlayerRows(); }
   else if (page === "player") app.innerHTML = playerPage(id);
   else if (page === "rankings") app.innerHTML = notices() + rankingsPage();
@@ -297,7 +313,7 @@ const TOP = 5;
 // All "Meiste ..." leaderboards, in the order of the Rankings page. Places 1 to 3 on each of them are the
 // trophies that count for the Ruhmeshalle (Hall of Fame) on the Übersicht page.
 const BOARDS = [
-  { title: "Meiste Spielzeit", key: "playtime", show: duration, icon: "clock" },
+  { title: "Meiste Spielzeit", key: "playtime", show: boardDuration, icon: "clock" },
   { title: "Meiste Blöcke platziert", key: "blocksPlaced", show: num, icon: "bricks" },
   { title: "Meiste Blöcke abgebaut", key: "blocksBroken", show: num, icon: "diamond_pickaxe" },
   { title: "Meiste Monster getötet", key: "mobKills", show: num, icon: "zombie_head" },
@@ -629,7 +645,12 @@ app.addEventListener("input", e => {
   if (e.target.id === "search") { state.query = e.target.value; drawPlayerRows(); }
 });
 
-window.addEventListener("hashchange", () => { render(true); window.scrollTo(0, 0); });
+window.addEventListener("hashchange", () => {
+  // A farm form with unsaved changes asks first (farms.js).
+  if (window.Farms && !window.Farms.allowLeave()) return;
+  render(true);
+  window.scrollTo(0, 0);
+});
 load();
 // The plugin writes every 30 s. Read again every 60 s, but only while the page is visible (less load).
 setInterval(() => { if (!document.hidden) load(); }, 60000);

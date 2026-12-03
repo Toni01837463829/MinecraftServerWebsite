@@ -9,6 +9,10 @@ The stats website for our Minecraft server (MineHosting). It reads the stats liv
 - a **players** page with every player (sortable and searchable) and a page for each player,
 - a **clans** page: every clan with its tag, members (owner, officers), how many are online and how much they played. The clan tag is also shown next to player names everywhere.
 - a **commands** page ("Befehle"): every command of the server, explained in German.
+- a **Farms** page: every farm on the server (iron farm, creeper farm, ...) with up to 3 pictures, coordinates,
+  who built it, what it makes (like "64 Smaragd / Min.") and how to use it. **Everyone can add and edit farms**
+  on the website, no login needed. Needs the tables `farms` and `farm_images` from `supabase/schema.sql`
+  (see [Farms: pictures and storage](#farms-pictures-and-storage)).
 
 The whole website is in **German**.
 
@@ -52,13 +56,25 @@ It starts **empty**; your test Minecraft server on your PC fills it with your re
 6. Stop it with **Ctrl+C** in the PowerShell window. Your test data stays for next time.
    To delete all test data and start empty: `docker compose down -v`
 
+**Want your real data from Supabase in the test?** While `docker compose up` runs, open a second PowerShell in the `docker` folder and type:
+
+```
+docker compose run --rm import
+```
+
+This copies the players, clans, online timeline and farms from your real Supabase project into the test database.
+It only **reads** Supabase (with the publishable key from the live website), it never changes it.
+The test data in Docker is replaced by the copy. Run it again any time to get the newest data.
+
 **Only want to look at the website, without a Minecraft server?** While `docker compose up` runs, open a second PowerShell in the `docker` folder and type:
 
 ```
-Get-Content demo-data.sql | docker compose exec -T db psql -U postgres
+docker compose exec db psql -U postgres -f /demo-data.sql
 ```
 
-This adds made-up players and clans. Remove them again with `docker compose down -v`.
+This adds made-up players, clans and 3 farms. Remove them again with `docker compose down -v`.
+
+**New tables** (like the farms) are added to your test database by itself at every `docker compose up`. Your test data stays.
 
 **Coming from the old MySQL test?** Run `docker compose down -v` once in the `docker` folder before `docker compose up`, so the old MariaDB data is removed.
 
@@ -82,7 +98,7 @@ Minecraft server ── secret key ──▶ Supabase ◀── publishable key 
 2. On the left, click **SQL Editor**.
 3. Open the file [`supabase/schema.sql`](supabase/schema.sql) of this repository, copy **all** of it and paste it into the editor.
 4. Click **Run** (bottom right). It should say **Success. No rows returned**.
-5. Check: on the left, click **Table Editor**. You see 5 tables: `players`, `online_players`, `clans`, `clan_members`, `server_status`. They are empty for now.
+5. Check: on the left, click **Table Editor**. You see these tables: `players`, `online_players`, `clans`, `clan_members`, `server_status`, `online_history`, `farms`, `farm_images`. They are empty for now.
 
 Running the file again later is safe. It never deletes data.
 
@@ -173,7 +189,34 @@ You only need to run the workflow again when you change a variable or the websit
 If the workflow run has a red ❌ with "SUPABASE_PUBLISHABLE_KEY is the SECRET key": you put the secret key into GitHub.
 Delete that variable, **delete that secret key in Supabase** and make a new one (it is not secret anymore), then use the publishable key.
 
+**Farms page says "Die Tabellen für die Farms fehlen noch"?** Run `schema.sql` again in Supabase (Step 1). Your data stays.
+
 **Free Supabase projects are paused after 7 days without any use.** While your Minecraft server runs, the plugin uses it every 30 seconds, so this only happens if the server is off for a week. Then open the Supabase dashboard and click **Restore project**.
+
+---
+
+## Farms: pictures and storage
+
+The free Supabase plan has **500 MB** for the database. The farm pictures are saved **in the database** (table `farm_images`), not in the repository.
+
+- Before a picture is uploaded, the website makes it smaller: at most 1600 pixels wide, WebP, about **100–300 KB**.
+  A small preview picture (about 15 KB) is saved too, so the farm list loads fast.
+- A farm with 3 pictures needs about **0.5–0.7 MB**. A farm without pictures needs about 2 KB.
+- All pictures together may use at most **350 MB**. Then the website says the storage is full and you can only add farms without pictures.
+  The other 150 MB stay free for the stats (players, online timeline, ...), which need much less than that.
+- So there is room for about **500–700 farms with 3 pictures** each (or many more with fewer pictures).
+
+How full is it? In Supabase, **SQL Editor**, run:
+
+```sql
+select pg_size_pretty(pg_database_size(current_database())) as whole_database,
+       (select pg_size_pretty(coalesce(sum(bytes), 0)) from farm_images) as farm_pictures;
+```
+
+**Who can change farms?** Everyone who opens the website can add, edit and delete farms (there is no login).
+The database checks everything (size and type of pictures, max 3 pictures, coordinates, only real players as builders),
+and it only allows changes through the two functions `save_farm` and `delete_farm`, so the stats can't be touched.
+If someone misuses it, a login or a password for editing can be added later.
 
 ---
 
@@ -184,6 +227,8 @@ Delete that variable, **delete that secret key in Supabase** and make a new one 
 - `site/config.js` – empty by default ("not set up"). The workflow overwrites it with the repository variables.
 - `supabase/schema.sql` – the tables, read-only access for the website (Row Level Security) and write access for the plugin's secret key.
 - `.github/workflows/deploy.yml` – writes `config.js` and publishes `site/` on GitHub Pages (on push to `main` and "Run workflow").
-- `docker/` – the test setup: Postgres (runs `roles.sql` and `supabase/schema.sql` at the first start), PostgREST (the REST API Supabase uses) and `test-website.mjs` (serves `site/` and passes `/rest/v1/` to PostgREST, like Supabase). `demo-data.sql` has optional made-up players.
+- `site/farms.js` – the Farms pages (list, farm page, add/edit form). Pictures are made smaller in the browser (canvas → WebP, JPEG if the browser can't make WebP) and saved with the database function `save_farm(farm jsonb)`; `delete_farm(farm_id)` deletes a farm. The website has no other write access.
+- `site/textures/items/` – 16x16 item textures for the farm output items.
+- `docker/` – the test setup: Postgres (runs `roles.sql` at the first start), a `schema` step (runs `supabase/schema.sql` at every start), PostgREST (the REST API Supabase uses) and `test-website.mjs` (serves `site/` and passes `/rest/v1/` to PostgREST, like Supabase). `import-from-supabase.mjs` copies the real data from Supabase (`docker compose run --rm import`). `demo-data.sql` has optional made-up players and farms.
 
-Tables: `players`, `online_players`, `clans`, `clan_members`, `server_status` (columns: see `supabase/schema.sql`). All times are milliseconds since 1970.
+Tables: `players`, `online_players`, `clans`, `clan_members`, `server_status`, `online_history`, `farms`, `farm_images` (columns: see `supabase/schema.sql`). All times are milliseconds since 1970.
