@@ -4,13 +4,17 @@
 #   cd docker
 #   docker compose up
 #
-# It starts three parts:
-#   db       - a Postgres database (Supabase is Postgres too). supabase/schema.sql is run on it at the start.
+# It starts these parts:
+#   db       - a Postgres database (Supabase is Postgres too).
+#   schema   - runs supabase/schema.sql on the database at every start, so new tables (like the farms) are
+#              added to your existing test database too. It never deletes data.
 #   api      - PostgREST, the same REST API that Supabase uses.
 #   website  - serves the website on http://localhost:8080 and passes /rest/v1/ to the API,
 #              so http://localhost:8080 works like https://YOUR-PROJECT.supabase.co
 #
-# The database starts EMPTY. Your test Minecraft server fills it (see README.md, "Test everything on your PC").
+# The database starts EMPTY. Your test Minecraft server fills it (see README.md, "Test everything on your PC"),
+# or copy your real data from Supabase into it (only reads Supabase, never changes it):
+#   docker compose run --rm import
 # Stop with Ctrl+C. Delete everything (also the test data) with:   docker compose down -v
 #
 # The keys and passwords below are only for this test setup on your PC. They are useless anywhere else.
@@ -20,7 +24,7 @@ x-test-keys:
   # Like Supabase's keys. The website uses the "publishable" one, the plugin the "secret" one.
   publishable: &publishable eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6ImxvY2FsLWRvY2tlci10ZXN0In0.eOjFtQGYJYOnuHY-VR0apGl6hK9uINFf43tpGy9JsEU
   # Put this one into your TEST server's plugins/ClyroLandeszentrale/config.yml as supabase.secret-key.
-  secret: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoibG9jYWwtZG9ja2VyLXRlc3QifQ.IvG1-sTkHzoKDzHLlNiwctsvuiJWESlJlfR0wRYoVLQ
+  secret: &secret eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoic2VydmljZV9yb2xlIiwiaXNzIjoibG9jYWwtZG9ja2VyLXRlc3QifQ.IvG1-sTkHzoKDzHLlNiwctsvuiJWESlJlfR0wRYoVLQ
 
 services:
   db:
@@ -30,18 +34,31 @@ services:
     volumes:
       - ./roles.sql:/docker-entrypoint-initdb.d/01-roles.sql:ro
       - ../supabase/schema.sql:/docker-entrypoint-initdb.d/02-schema.sql:ro
+      - ./demo-data.sql:/demo-data.sql:ro
       - db-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "postgres"]
+      # Over the network (127.0.0.1), so it only says "ready" once the first setup is completely done.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
       interval: 3s
       timeout: 5s
       retries: 30
 
-  api:
-    image: postgrest/postgrest:v12.2.3
+  schema:
+    image: postgres:17-alpine
     depends_on:
       db:
         condition: service_healthy
+    environment:
+      PGPASSWORD: test123
+    command: ["sh", "-c", "until pg_isready -q -h db -U postgres; do sleep 1; done; psql -q -h db -U postgres -v ON_ERROR_STOP=1 -c 'set client_min_messages = warning' -f /schema.sql && echo 'schema.sql is up to date'"]
+    volumes:
+      - ../supabase/schema.sql:/schema.sql:ro
+
+  api:
+    image: postgrest/postgrest:v12.2.3
+    depends_on:
+      schema:
+        condition: service_completed_successfully
     environment:
       PGRST_DB_URI: postgres://authenticator:test123@db:5432/postgres
       PGRST_DB_SCHEMAS: public
@@ -65,6 +82,21 @@ services:
     ports:
       # The website AND the API for your test Minecraft server (supabase.url: "http://127.0.0.1:8080").
       - "8080:8080"
+    volumes:
+      - ..:/app:ro
+
+  # Copies the data of your real Supabase project into this test database. Only runs when you ask for it:
+  #   docker compose run --rm import
+  import:
+    image: node:22-alpine
+    profiles: ["import"]
+    working_dir: /app
+    depends_on:
+      - api
+    environment:
+      API_URL: http://api:3000
+      LOCAL_SECRET_KEY: *secret
+    command: ["node", "docker/import-from-supabase.mjs"]
     volumes:
       - ..:/app:ro
 
