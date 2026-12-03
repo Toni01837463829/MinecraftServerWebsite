@@ -348,7 +348,7 @@ window.Farms = (() => {
       if (!line.trim()) { flushPara(); flushList(); continue; }
       if ((m = line.match(/^\s*(#{1,3})\s+(.*)$/))) {
         flushPara(); flushList();
-        const tag = m[1].length < 3 ? "h3" : "h4";
+        const tag = ["h3", "h4", "h5"][m[1].length - 1];   // # big, ## middle, ### small headline
         out.push(`<${tag}>${inline(m[2])}</${tag}>`);
       } else if ((m = line.match(/^\s*([-*•])\s+(.*)$/)) || (m = line.match(/^\s*(\d{1,3})[.)]\s+(.*)$/))) {
         flushPara();
@@ -367,7 +367,9 @@ window.Farms = (() => {
   // ---------------------------------------------------------------- text toolbar (Markdown)
 
   const MD_TOOLS = [
-    { tool: "h", title: "Überschrift", label: "<b>H</b>" },
+    { tool: "h1", title: "Große Überschrift", label: "<b>H1</b>" },
+    { tool: "h2", title: "Mittlere Überschrift", label: "<b>H2</b>" },
+    { tool: "h3", title: "Kleine Überschrift", label: "<b>H3</b>" },
     { tool: "b", title: "Fett (Strg+B)", label: "<b>B</b>" },
     { tool: "i", title: "Kursiv (Strg+I)", label: "<i>I</i>" },
     { tool: "u", title: "Unterstrichen (Strg+U)", label: "<u>U</u>" },
@@ -421,7 +423,7 @@ window.Farms = (() => {
     let lineEnd = v.indexOf("\n", b > a && v[b - 1] === "\n" ? b - 1 : b);
     if (lineEnd < 0) lineEnd = v.length;
     const lines = v.slice(lineStart, lineEnd).split("\n");
-    const pattern = { h: /^#{1,3}\s+/, ul: /^\s*[-*•]\s+/, ol: /^\s*\d{1,3}[.)]\s+/ }[tool];
+    const pattern = { h1: /^#\s+/, h2: /^##\s+/, h3: /^###\s+/, ul: /^\s*[-*•]\s+/, ol: /^\s*\d{1,3}[.)]\s+/ }[tool];
     const any = /^(\s*#{1,3}\s+|\s*[-*•]\s+|\s*\d{1,3}[.)]\s+)/;
     const filled = lines.filter(l => l.trim());
     const allHave = filled.length > 0 && filled.every(l => pattern.test(l));
@@ -430,7 +432,7 @@ window.Farms = (() => {
       if (!l.trim() && lines.length > 1) return l;
       if (allHave) return l.replace(pattern, "");
       const bare = l.replace(any, "");
-      if (tool === "h") return "## " + bare;
+      if (tool[0] === "h") return "#".repeat(Number(tool[1])) + " " + bare;
       if (tool === "ul") return "- " + bare;
       return `${++n}. ` + bare;
     }).join("\n");

@@ -524,9 +524,10 @@ footer {
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .prose p { margin: 0 0 12px; }
-.prose h3, .prose h4 { font-family: var(--mc); font-weight: 700; line-height: 1.3; margin: 20px 0 8px; }
-.prose h3 { font-size: 18px; }
-.prose h4 { font-size: 15px; }
+.prose h3, .prose h4, .prose h5 { font-family: var(--sans); font-weight: 700; line-height: 1.3; margin: 20px 0 8px; }
+.prose h3 { font-size: 22px; }
+.prose h4 { font-size: 18px; }
+.prose h5 { font-size: 15px; }
 .prose ul, .prose ol { margin: 0 0 12px; padding-left: 24px; }
 .prose li { margin: 3px 0; }
 .prose li::marker { color: var(--muted); }
@@ -539,7 +540,7 @@ footer {
 .md-box textarea.input { border: 0; box-shadow: none; border-radius: 0 0 10px 10px; }
 .md-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 6px; border-bottom: 1px solid var(--line); background: #fbf8f2; border-radius: 10px 10px 0 0; flex-wrap: wrap; }
 .md-tools { display: flex; gap: 2px; }
-.md-btn { width: 34px; height: 32px; display: inline-grid; place-items: center; border: 0; background: none; border-radius: 7px; color: var(--text); font: 15px var(--sans); cursor: pointer; }
+.md-btn { min-width: 34px; padding: 0 6px; height: 32px; display: inline-grid; place-items: center; border: 0; background: none; border-radius: 7px; color: var(--text); font: 15px var(--sans); cursor: pointer; }
 .md-btn:hover:not(:disabled) { background: var(--bg-deep); }
 .md-btn:disabled { opacity: .35; cursor: default; }
 .md-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
