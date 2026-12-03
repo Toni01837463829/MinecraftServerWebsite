@@ -118,7 +118,7 @@ create policy "Everyone can read" on public.online_history for select to anon, a
 --
 -- Everyone on the website can add, change and delete farms (no login). The website never writes into
 -- these tables itself: it calls the functions save_farm and delete_farm below, and they check everything
--- first (title, at most 3 pictures, size of each picture, builders must be in the players table, ...).
+-- first (title, at most 5 pictures, size of each picture, builders must be in the players table, ...).
 --
 -- Pictures are stored in the database (farm_images). The website makes them small before uploading:
 -- WebP (JPEG on Safari), at most 1600 pixels, about 100-300 KB, plus a small copy for the overview.
@@ -312,8 +312,8 @@ begin
   if jsonb_typeof(v_images) <> 'array' then
     raise exception 'Ungültige Bilder.';
   end if;
-  if jsonb_array_length(v_images) > 3 then
-    raise exception 'Höchstens 3 Bilder pro Farm.';
+  if jsonb_array_length(v_images) > 5 then
+    raise exception 'Höchstens 5 Bilder pro Farm.';
   end if;
   for v_img in select value from jsonb_array_elements(v_images) loop
     if v_img ? 'id' then

@@ -1,4 +1,4 @@
-// Farms page: every farm on the server (iron farm, creeper farm, ...) with up to 3 pictures, coordinates,
+// Farms page: every farm on the server (iron farm, creeper farm, ...) with up to 5 pictures, coordinates,
 // what it makes ("Ertrag") and who built it, plus a free text how to use it. Everyone can add, change and
 // delete farms, without logging in.
 //
@@ -17,7 +17,7 @@
 "use strict";
 
 window.Farms = (() => {
-  const MAX_IMAGES = 3;
+  const MAX_IMAGES = 5;
   const PICTURE = { side: 1600, budget: 300 * 1024, qualities: [0.82, 0.74, 0.66] };
   const THUMB = { side: 640, budget: 60 * 1024, qualities: [0.72, 0.6] };
   const DIMENSIONS = {
@@ -959,7 +959,7 @@ window.Farms = (() => {
     }
     const free = MAX_IMAGES - ed.images.length;
     ed.errors.images = pictures.length > free
-      ? (free ? `Pro Farm gehen höchstens ${MAX_IMAGES} Bilder, ${pictures.length - free} wurden weggelassen.` : `Pro Farm gehen höchstens ${MAX_IMAGES} Bilder. Entferne zuerst eins.`)
+      ? (free ? `Pro Farm gehen höchstens ${MAX_IMAGES} Bilder, ${pictures.length - free} ${pictures.length - free === 1 ? "wurde" : "wurden"} weggelassen.` : `Pro Farm gehen höchstens ${MAX_IMAGES} Bilder. Entferne zuerst eins.`)
       : "";
     const jobs = pictures.slice(0, Math.max(0, free)).map(file => {
       const entry = { key: ++imageKey, busy: true };

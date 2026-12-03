@@ -9,7 +9,7 @@ The stats website for our Minecraft server (MineHosting). It reads the stats liv
 - a **players** page with every player (sortable and searchable) and a page for each player,
 - a **clans** page: every clan with its tag, members (owner, officers), how many are online and how much they played. The clan tag is also shown next to player names everywhere.
 - a **commands** page ("Befehle"): every command of the server, explained in German.
-- a **Farms** page: every farm on the server (iron farm, creeper farm, ...) with up to 3 pictures, coordinates,
+- a **Farms** page: every farm on the server (iron farm, creeper farm, ...) with up to 5 pictures, coordinates,
   who built it, what it makes (like "64 Smaragd / Min.") and how to use it (with headlines, bold, italic, underline and lists).
   The Rankings page has a "Farm Baumeister" board: who helped build the most farms. **Everyone can add and edit farms**
   on the website, no login needed. Needs the tables `farms` and `farm_images` from `supabase/schema.sql`
@@ -202,10 +202,10 @@ The free Supabase plan has **500 MB** for the database. The farm pictures are sa
 
 - Before a picture is uploaded, the website makes it smaller: at most 1600 pixels wide, WebP, about **100–300 KB**.
   A small preview picture (about 15 KB) is saved too, so the farm list loads fast.
-- A farm with 3 pictures needs about **0.5–0.7 MB**. A farm without pictures needs about 2 KB.
+- A farm with 5 pictures needs about **0.8–1.2 MB**, with 3 pictures about 0.5–0.7 MB. A farm without pictures needs about 2 KB.
 - All pictures together may use at most **350 MB**. Then the website says the storage is full and you can only add farms without pictures.
   The other 150 MB stay free for the stats (players, online timeline, ...), which need much less than that.
-- So there is room for about **500–700 farms with 3 pictures** each (or many more with fewer pictures).
+- So there is room for about **300–450 farms with 5 pictures** each (about 500–700 with 3 pictures, many more with fewer).
 
 How full is it? In Supabase, **SQL Editor**, run:
 
@@ -215,7 +215,7 @@ select pg_size_pretty(pg_database_size(current_database())) as whole_database,
 ```
 
 **Who can change farms?** Everyone who opens the website can add, edit and delete farms (there is no login).
-The database checks everything (size and type of pictures, max 3 pictures, coordinates, only real players as builders),
+The database checks everything (size and type of pictures, max 5 pictures, coordinates, only real players as builders),
 and it only allows changes through the two functions `save_farm` and `delete_farm`, so the stats can't be touched.
 If someone misuses it, a login or a password for editing can be added later.
 
