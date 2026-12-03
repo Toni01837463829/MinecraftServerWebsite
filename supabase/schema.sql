@@ -248,10 +248,10 @@ begin
 
   -- What the farm makes.
   if jsonb_typeof(coalesce(farm -> 'outputs', '[]'::jsonb)) <> 'array' then
-    raise exception 'Ungültiger Ertrag.';
+    raise exception 'Ungültiger Output.';
   end if;
   if jsonb_array_length(coalesce(farm -> 'outputs', '[]'::jsonb)) > 10 then
-    raise exception 'Höchstens 10 Items beim Ertrag.';
+    raise exception 'Höchstens 10 Items beim Output.';
   end if;
   for v_out in select value from jsonb_array_elements(coalesce(farm -> 'outputs', '[]'::jsonb)) loop
     begin
@@ -262,13 +262,13 @@ begin
     v_item := btrim(coalesce(v_out ->> 'item', ''));
     v_per := coalesce(v_out ->> 'per', '');
     if v_amount is null or v_amount <= 0 or v_amount > 10000000 then
-      raise exception 'Beim Ertrag muss die Menge eine Zahl über 0 sein.';
+      raise exception 'Beim Output muss die Menge eine Zahl über 0 sein.';
     end if;
     if char_length(v_item) < 1 or char_length(v_item) > 40 then
-      raise exception 'Beim Ertrag fehlt der Name eines Items (höchstens 40 Zeichen).';
+      raise exception 'Beim Output fehlt der Name eines Items (höchstens 40 Zeichen).';
     end if;
     if v_per not in ('minute', 'hour', 'day') then
-      raise exception 'Beim Ertrag fehlt "pro Minute", "pro Stunde" oder "pro Tag".';
+      raise exception 'Beim Output fehlt "pro Minute", "pro Stunde" oder "pro Tag".';
     end if;
     v_outputs := v_outputs || jsonb_build_array(jsonb_build_object(
       'amount', trim_scale(round(v_amount, 2)), 'item', v_item, 'per', v_per));

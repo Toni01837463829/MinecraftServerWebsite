@@ -527,7 +527,7 @@ window.Farms = (() => {
       <a class="card farm-add" href="#/farms/new">
         <span class="plus">${ICON.plus}</span>
         <b>Farm hinzufügen</b>
-        <small>Bilder, Koordinaten, Ertrag und Anleitung</small>
+        <small>Bilder, Koordinaten, Output und Anleitung</small>
       </a>`;
   }
 
@@ -550,7 +550,7 @@ window.Farms = (() => {
         </div>
         <div class="farm-body">
           <h2><span class="title">${itemIcon(f.outputs[0]?.item) || farmIcon()}<span class="t">${esc(f.title)}</span></span></h2>
-          ${outs ? `<ul class="yields">${outs}${more}</ul>` : `<span class="empty">Noch kein Ertrag eingetragen.</span>`}
+          ${outs ? `<ul class="yields">${outs}${more}</ul>` : `<span class="empty">Noch kein Output eingetragen.</span>`}
           <div class="farm-foot">
             ${builders.length ? `<span class="by" title="Gebaut von ${esc(names)}"><span class="stack">${heads}</span><span class="names">${esc(names)}</span></span>` : `<span class="by none">Erbauer unbekannt</span>`}
             ${hasCoords(f) ? `<span class="xyz">${f.x} / ${f.y} / ${f.z}</span>` : ""}
@@ -589,7 +589,7 @@ window.Farms = (() => {
         </div>
         <section class="card gallery area-gallery" id="gallery">${galleryHtml(f)}</section>
         <aside class="card farm-panel area-side">
-          <div class="panel-sec"><h3>Ertrag</h3>${yields}</div>
+          <div class="panel-sec"><h3>Output</h3>${yields}</div>
           <div class="panel-sec"><h3>Koordinaten ${dimPill(f.dimension)}</h3>${coords}</div>
           <div class="panel-sec"><h3>Gebaut von</h3>${people}</div>
         </aside>
@@ -732,7 +732,7 @@ window.Farms = (() => {
         </section>
         <aside class="card farm-panel area-side">
           <div class="panel-sec">
-            <h3>Ertrag</h3>
+            <h3>Output</h3>
             <p class="f-help top">Was die Farm ungefähr bringt, z. B. 64 Smaragde pro Minute.</p>
             <div id="f-outputs" class="f-outputs"></div>
             <button type="button" class="btn-link" data-action="add-output">${ICON.plus}<span>Weiteres Item</span></button>
