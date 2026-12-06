@@ -1,0 +1,517 @@
+{
+ "version": "26.3",
+ "popular": [
+  "iron_ingot",
+  "emerald",
+  "totem_of_undying",
+  "gunpowder",
+  "gold_ingot",
+  "gold_nugget",
+  "xp",
+  "bone",
+  "bone_meal",
+  "arrow",
+  "string",
+  "spider_eye",
+  "rotten_flesh",
+  "ender_pearl",
+  "blaze_rod",
+  "breeze_rod",
+  "slime_ball",
+  "magma_cream",
+  "redstone",
+  "glowstone_dust",
+  "glass_bottle",
+  "stick",
+  "sugar",
+  "sugar_cane",
+  "bamboo",
+  "cactus",
+  "pumpkin",
+  "melon",
+  "melon_slice",
+  "wheat",
+  "carrot",
+  "potato",
+  "beetroot",
+  "kelp",
+  "dried_kelp",
+  "cocoa_beans",
+  "sweet_berries",
+  "glow_berries",
+  "honey_bottle",
+  "honeycomb",
+  "white_wool",
+  "leather",
+  "feather",
+  "egg",
+  "cooked_chicken",
+  "beef",
+  "porkchop",
+  "cod",
+  "salmon",
+  "ink_sac",
+  "glow_ink_sac",
+  "prismarine_shard",
+  "prismarine_crystals",
+  "nether_wart",
+  "quartz",
+  "ghast_tear",
+  "phantom_membrane",
+  "shulker_shell",
+  "wither_rose",
+  "poppy",
+  "rabbit_hide",
+  "rabbit_foot",
+  "enchanted_book",
+  "name_tag",
+  "saddle",
+  "nautilus_shell",
+  "trident",
+  "snowball",
+  "ice",
+  "obsidian",
+  "cobblestone",
+  "stone",
+  "basalt",
+  "blackstone",
+  "sand",
+  "gravel",
+  "flint",
+  "clay_ball",
+  "oak_log",
+  "coal",
+  "charcoal",
+  "copper_ingot",
+  "lapis_lazuli",
+  "diamond",
+  "amethyst_shard",
+  "pointed_dripstone",
+  "moss_block",
+  "hay_block",
+  "chorus_fruit",
+  "resin_clump",
+  "red_mushroom",
+  "brown_mushroom",
+  "firework_rocket",
+  "tnt"
+ ],
+ "aliases": {
+  "iron_ingot": [
+   "eisen",
+   "iron",
+   "ingot"
+  ],
+  "emerald": [
+   "smaragde",
+   "emerald",
+   "emeralds"
+  ],
+  "totem_of_undying": [
+   "totem",
+   "totems",
+   "undying"
+  ],
+  "gunpowder": [
+   "gunpowder",
+   "pulver",
+   "creeper"
+  ],
+  "gold_ingot": [
+   "gold",
+   "ingot"
+  ],
+  "gold_nugget": [
+   "gold",
+   "nugget",
+   "nuggets"
+  ],
+  "bone": [
+   "bone",
+   "bones"
+  ],
+  "bone_meal": [
+   "bonemeal",
+   "bone_meal",
+   "dünger"
+  ],
+  "arrow": [
+   "pfeile",
+   "arrow",
+   "arrows"
+  ],
+  "string": [
+   "fäden",
+   "string"
+  ],
+  "spider_eye": [
+   "spinnenaugen",
+   "spider",
+   "eye"
+  ],
+  "rotten_flesh": [
+   "fleisch",
+   "rotten",
+   "flesh",
+   "zombie"
+  ],
+  "ender_pearl": [
+   "enderperlen",
+   "ender",
+   "pearl",
+   "pearls"
+  ],
+  "blaze_rod": [
+   "lohenruten",
+   "blaze",
+   "rod"
+  ],
+  "breeze_rod": [
+   "böenruten",
+   "breeze",
+   "rod"
+  ],
+  "slime_ball": [
+   "schleimbälle",
+   "schleim",
+   "slime",
+   "slimeball"
+  ],
+  "magma_cream": [
+   "magma",
+   "cream"
+  ],
+  "redstone": [
+   "redstone",
+   "redstone-staub"
+  ],
+  "glowstone_dust": [
+   "glowstonestaub",
+   "glowstone"
+  ],
+  "glass_bottle": [
+   "glasflaschen",
+   "bottle"
+  ],
+  "stick": [
+   "stöcke",
+   "stick",
+   "sticks"
+  ],
+  "sugar": [
+   "sugar"
+  ],
+  "sugar_cane": [
+   "sugar",
+   "cane"
+  ],
+  "bamboo": [
+   "bamboo"
+  ],
+  "cactus": [
+   "kakteen",
+   "cactus"
+  ],
+  "pumpkin": [
+   "kürbisse",
+   "pumpkin",
+   "pumpkins"
+  ],
+  "melon": [
+   "melonen",
+   "melon"
+  ],
+  "melon_slice": [
+   "melonenscheiben",
+   "melon",
+   "slice"
+  ],
+  "wheat": [
+   "wheat"
+  ],
+  "carrot": [
+   "karotten",
+   "möhre",
+   "carrot",
+   "carrots"
+  ],
+  "potato": [
+   "kartoffeln",
+   "potato",
+   "potatoes"
+  ],
+  "beetroot": [
+   "beetroot"
+  ],
+  "kelp": [
+   "kelp"
+  ],
+  "dried_kelp": [
+   "dried",
+   "kelp"
+  ],
+  "cocoa_beans": [
+   "kakao",
+   "cocoa"
+  ],
+  "sweet_berries": [
+   "beeren",
+   "sweet",
+   "berries"
+  ],
+  "glow_berries": [
+   "glow",
+   "berries"
+  ],
+  "honey_bottle": [
+   "honigflaschen",
+   "honig",
+   "honey"
+  ],
+  "honeycomb": [
+   "honigwaben",
+   "honeycomb"
+  ],
+  "white_wool": [
+   "wolle",
+   "wool",
+   "schaf"
+  ],
+  "leather": [
+   "leather",
+   "kuh"
+  ],
+  "feather": [
+   "federn",
+   "feather",
+   "feathers",
+   "huhn"
+  ],
+  "egg": [
+   "eier",
+   "egg",
+   "eggs"
+  ],
+  "cooked_chicken": [
+   "hühnchen",
+   "chicken"
+  ],
+  "beef": [
+   "rindfleisch",
+   "beef"
+  ],
+  "porkchop": [
+   "schweinefleisch",
+   "porkchop"
+  ],
+  "cod": [
+   "kabeljau",
+   "fisch",
+   "fish",
+   "cod"
+  ],
+  "salmon": [
+   "lachs",
+   "salmon"
+  ],
+  "ink_sac": [
+   "tinte",
+   "ink",
+   "sac"
+  ],
+  "glow_ink_sac": [
+   "glow",
+   "ink"
+  ],
+  "prismarine_shard": [
+   "prismarinscherben",
+   "prismarine",
+   "shard"
+  ],
+  "prismarine_crystals": [
+   "prismarine",
+   "crystals"
+  ],
+  "nether_wart": [
+   "netherwarzen",
+   "nether",
+   "wart"
+  ],
+  "quartz": [
+   "quarz",
+   "quartz"
+  ],
+  "ghast_tear": [
+   "ghastträne",
+   "ghasttränen",
+   "ghast",
+   "tear"
+  ],
+  "phantom_membrane": [
+   "phantomhäute",
+   "phantom",
+   "membrane"
+  ],
+  "shulker_shell": [
+   "shulkerschale",
+   "shulkerschalen",
+   "shulker",
+   "shell"
+  ],
+  "wither_rose": [
+   "witherrose",
+   "wither",
+   "rose"
+  ],
+  "poppy": [
+   "poppy",
+   "blume"
+  ],
+  "rabbit_hide": [
+   "rabbit",
+   "hide"
+  ],
+  "rabbit_foot": [
+   "rabbit",
+   "foot"
+  ],
+  "enchanted_book": [
+   "bücher",
+   "buch",
+   "enchanted",
+   "book"
+  ],
+  "name_tag": [
+   "name",
+   "tag"
+  ],
+  "saddle": [
+   "saddle"
+  ],
+  "nautilus_shell": [
+   "nautilus",
+   "shell"
+  ],
+  "trident": [
+   "trident"
+  ],
+  "snowball": [
+   "schneebälle",
+   "schnee",
+   "snowball"
+  ],
+  "ice": [
+   "ice"
+  ],
+  "obsidian": [
+   "obsidian"
+  ],
+  "cobblestone": [
+   "cobblestone",
+   "cobble"
+  ],
+  "stone": [
+   "stone"
+  ],
+  "basalt": [
+   "basalt"
+  ],
+  "blackstone": [
+   "blackstone"
+  ],
+  "sand": [
+   "sand"
+  ],
+  "gravel": [
+   "gravel"
+  ],
+  "flint": [
+   "flint"
+  ],
+  "clay_ball": [
+   "ton",
+   "clay"
+  ],
+  "oak_log": [
+   "holz",
+   "baum",
+   "log",
+   "wood"
+  ],
+  "coal": [
+   "coal"
+  ],
+  "charcoal": [
+   "charcoal"
+  ],
+  "copper_ingot": [
+   "kupfer",
+   "copper"
+  ],
+  "lapis_lazuli": [
+   "lapis"
+  ],
+  "diamond": [
+   "diamanten",
+   "diamond",
+   "diamonds"
+  ],
+  "amethyst_shard": [
+   "amethyst"
+  ],
+  "pointed_dripstone": [
+   "tropfstein",
+   "dripstone"
+  ],
+  "moss_block": [
+   "moos",
+   "moss"
+  ],
+  "hay_block": [
+   "heuballen",
+   "heu",
+   "hay"
+  ],
+  "chorus_fruit": [
+   "chorus"
+  ],
+  "resin_clump": [
+   "harz",
+   "resin"
+  ],
+  "red_mushroom": [
+   "pilz",
+   "pilze",
+   "mushroom"
+  ],
+  "brown_mushroom": [
+   "pilz",
+   "pilze",
+   "mushroom"
+  ],
+  "firework_rocket": [
+   "rakete",
+   "raketen",
+   "firework",
+   "rocket"
+  ],
+  "tnt": [
+   "tnt"
+  ]
+ },
+ "pseudo": [
+  {
+   "id": "xp",
+   "name": "Erfahrung (XP)",
+   "file": "experience_bottle",
+   "words": [
+    "xp",
+    "exp",
+    "erfahrung",
+    "level",
+    "experience"
+   ]
+  }
+ ],
+ "names": {}
+}

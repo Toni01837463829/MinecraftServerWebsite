@@ -22,122 +22,30 @@ window.Farms = (() => {
   const THUMB = { side: 640, budget: 60 * 1024, qualities: [0.72, 0.6] };
   const DIMENSIONS = {
     overworld: { name: "Oberwelt", icon: "textures/grass_block.png" },
-    nether: { name: "Nether", icon: "textures/items/netherrack.png" },
-    end: { name: "End", icon: "textures/items/end_stone.png" },
+    nether: { name: "Nether", icon: "textures/netherrack.png" },
+    end: { name: "End", icon: "textures/end_stone.png" },
   };
   // short (cards, farm page) and long (form) names
   const PER = { minute: ["Min.", "/ Minute"], hour: ["Std.", "/ Stunde"], day: ["Tag", "/ Tag"] };
   const FARM_ICON = "hopper";
 
-  // Items for "Ertrag": German name, texture in textures/items/, other words to find it (and to show the
-  // picture when someone types one of them). Other items can be typed in too, they just have no picture.
-  const ITEMS = [
-    ["Eisenbarren", "iron_ingot", "eisen iron ingot"],
-    ["Smaragd", "emerald", "smaragde emerald emeralds"],
-    ["Totem der Unsterblichkeit", "totem_of_undying", "totem totems undying"],
-    ["Schwarzpulver", "gunpowder", "gunpowder pulver creeper"],
-    ["Goldbarren", "gold_ingot", "gold ingot"],
-    ["Goldklumpen", "gold_nugget", "gold nugget nuggets"],
-    ["Erfahrung (XP)", "experience_bottle", "xp exp erfahrung level"],
-    ["Knochen", "bone", "bone bones"],
-    ["Knochenmehl", "bone_meal", "bonemeal bone_meal dünger"],
-    ["Pfeil", "arrow", "pfeile arrow arrows"],
-    ["Faden", "string", "fäden string"],
-    ["Spinnenauge", "spider_eye", "spinnenaugen spider eye"],
-    ["Verrottetes Fleisch", "rotten_flesh", "fleisch rotten flesh zombie"],
-    ["Enderperle", "ender_pearl", "enderperlen ender pearl pearls"],
-    ["Lohenrute", "blaze_rod", "lohenruten blaze rod"],
-    ["Böenrute", "breeze_rod", "böenruten breeze rod"],
-    ["Schleimball", "slime_ball", "schleimbälle schleim slime slimeball"],
-    ["Magmacreme", "magma_cream", "magma cream"],
-    ["Redstone", "redstone", "redstone-staub"],
-    ["Glowstonestaub", "glowstone_dust", "glowstone"],
-    ["Glasflasche", "glass_bottle", "glasflaschen bottle"],
-    ["Stock", "stick", "stöcke stick sticks"],
-    ["Zucker", "sugar", "sugar"],
-    ["Zuckerrohr", "sugar_cane", "sugar cane"],
-    ["Bambus", "bamboo", "bamboo"],
-    ["Kaktus", "cactus_side", "kakteen cactus"],
-    ["Kürbis", "pumpkin_side", "kürbisse pumpkin pumpkins"],
-    ["Melone", "melon_side", "melonen melon"],
-    ["Melonenscheibe", "melon_slice", "melonenscheiben melon slice"],
-    ["Weizen", "wheat", "wheat"],
-    ["Karotte", "carrot", "karotten möhre carrot carrots"],
-    ["Kartoffel", "potato", "kartoffeln potato potatoes"],
-    ["Rote Bete", "beetroot", "beetroot"],
-    ["Seetang", "kelp", "kelp"],
-    ["Getrockneter Seetang", "dried_kelp", "dried kelp"],
-    ["Kakaobohnen", "cocoa_beans", "kakao cocoa"],
-    ["Süßbeeren", "sweet_berries", "beeren sweet berries"],
-    ["Leuchtbeeren", "glow_berries", "glow berries"],
-    ["Honigflasche", "honey_bottle", "honigflaschen honig honey"],
-    ["Honigwabe", "honeycomb", "honigwaben honeycomb"],
-    ["Wolle", "white_wool", "wool schaf"],
-    ["Leder", "leather", "leather kuh"],
-    ["Feder", "feather", "federn feather feathers huhn"],
-    ["Ei", "egg", "eier egg eggs"],
-    ["Gebratenes Hühnchen", "cooked_chicken", "hühnchen chicken"],
-    ["Rohes Rindfleisch", "beef", "rindfleisch beef"],
-    ["Rohes Schweinefleisch", "porkchop", "schweinefleisch porkchop"],
-    ["Roher Kabeljau", "cod", "kabeljau fisch fish cod"],
-    ["Roher Lachs", "salmon", "lachs salmon"],
-    ["Tintenbeutel", "ink_sac", "tinte ink sac"],
-    ["Leuchttintenbeutel", "glow_ink_sac", "glow ink"],
-    ["Prismarinscherbe", "prismarine_shard", "prismarinscherben prismarine shard"],
-    ["Prismarinkristalle", "prismarine_crystals", "prismarine crystals"],
-    ["Netherwarze", "nether_wart", "netherwarzen nether wart"],
-    ["Netherquarz", "quartz", "quarz quartz"],
-    ["Ghastträne", "ghast_tear", "ghasttränen ghast tear"],
-    ["Phantomhaut", "phantom_membrane", "phantomhäute phantom membrane"],
-    ["Shulkerschale", "shulker_shell", "shulkerschalen shulker shell"],
-    ["Wither-Rose", "wither_rose", "witherrose wither rose"],
-    ["Mohn", "poppy", "poppy blume"],
-    ["Kaninchenfell", "rabbit_hide", "rabbit hide"],
-    ["Hasenpfote", "rabbit_foot", "rabbit foot"],
-    ["Verzaubertes Buch", "enchanted_book", "bücher buch enchanted book"],
-    ["Namensschild", "name_tag", "name tag"],
-    ["Sattel", "saddle", "saddle"],
-    ["Nautilusschale", "nautilus_shell", "nautilus shell"],
-    ["Dreizack", "trident", "trident"],
-    ["Schneeball", "snowball", "schneebälle schnee snowball"],
-    ["Eis", "ice", "ice"],
-    ["Obsidian", "obsidian", "obsidian"],
-    ["Bruchstein", "cobblestone", "cobblestone cobble"],
-    ["Stein", "stone", "stone"],
-    ["Basalt", "basalt_side", "basalt"],
-    ["Schwarzstein", "blackstone", "blackstone"],
-    ["Sand", "sand", "sand"],
-    ["Kies", "gravel", "gravel"],
-    ["Feuerstein", "flint", "flint"],
-    ["Tonklumpen", "clay_ball", "ton clay"],
-    ["Eichenstamm", "oak_log", "holz baum log wood"],
-    ["Kohle", "coal", "coal"],
-    ["Holzkohle", "charcoal", "charcoal"],
-    ["Kupferbarren", "copper_ingot", "kupfer copper"],
-    ["Lapislazuli", "lapis_lazuli", "lapis"],
-    ["Diamant", "diamond", "diamanten diamond diamonds"],
-    ["Amethystscherbe", "amethyst_shard", "amethyst"],
-    ["Spitzer Tropfstein", "pointed_dripstone", "tropfstein dripstone"],
-    ["Moosblock", "moss_block", "moos moss"],
-    ["Heuballen", "hay_block_side", "heu hay"],
-    ["Chorusfrucht", "chorus_fruit", "chorus"],
-    ["Harzklumpen", "resin_clump", "harz resin"],
-    ["Roter Pilz", "red_mushroom", "pilz pilze mushroom"],
-    ["Brauner Pilz", "brown_mushroom", "pilz pilze mushroom"],
-    ["Feuerwerksrakete", "firework_rocket", "rakete raketen firework rocket"],
-    ["TNT", "tnt_side", "tnt"],
-  ].map(([name, file, words]) => ({ name, file, words: words.split(" "), find: (name + " " + words).toLowerCase() }));
+  // Every Minecraft item for "Output", from items.js (made by tools/make-items.py): German name, picture in
+  // textures/items/, other words to find it (English name, item id, old names). Other text can be typed in too.
+  const ITEMS = (window.MC_ITEMS || []).map(([name, file, words], i) => {
+    const w = words ? words.split("|") : [];
+    return { name, file, words: w, low: name.toLowerCase(), find: (name + " " + w.join(" ")).toLowerCase(), i };
+  });
 
   /** Item picture for a name like "Smaragd", "Smaragde" or "emerald", or null. */
   function itemFile(name) {
     const n = String(name || "").trim().toLowerCase();
     if (!n) return null;
-    const hit = ITEMS.find(i => i.name.toLowerCase() === n || i.words.includes(n));
+    const hit = ITEMS.find(i => i.low === n) || ITEMS.find(i => i.words.includes(n));
     return hit ? hit.file : null;
   }
   function itemIcon(name, cls = "icon") {
     const file = itemFile(name);
-    return file ? `<img class="${cls}" src="textures/items/${file}.png" width="16" height="16" alt="">` : "";
+    return file ? `<img class="${cls}" src="textures/items/${file}.png" width="16" height="16" alt="" loading="lazy">` : "";
   }
   const farmIcon = (cls = "icon") => `<img class="${cls}" src="textures/items/${FARM_ICON}.png" width="16" height="16" alt="">`;
 
@@ -830,7 +738,7 @@ window.Farms = (() => {
         <input class="input amount" data-field="amount" inputmode="decimal" value="${esc(o.amount)}" placeholder="Menge" aria-label="Menge">
         <div class="combo item-combo">
           <span class="combo-icon">${itemIcon(o.item) || farmIcon("icon faded")}</span>
-          <input class="input" data-field="item" data-combo="item" value="${esc(o.item)}" maxlength="40" placeholder="Item" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Item">
+          <input class="input" data-field="item" data-combo="item" value="${esc(o.item)}" maxlength="60" placeholder="Item" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-label="Item">
           <ul class="menu" role="listbox" hidden></ul>
         </div>
         <select class="input per" data-field="per" aria-label="Zeitraum">${Object.entries(PER).map(([k, [, label]]) =>
@@ -1130,11 +1038,17 @@ window.Farms = (() => {
         .sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()))
         .map(p => ({ value: p.uuid, html: `${head(p.uuid, "head", 64, p.name)}${clanTag(p.clan)}<span class="opt-name">${esc(p.name)}</span>` }));
     }
-    const hits = q ? ITEMS.filter(i => i.find.includes(q)) : ITEMS.slice(0, 12);
-    // Exact name first, then names that start with the text.
-    hits.sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)));
-    if (hits.length === 1 && hits[0].name.toLowerCase() === q) return [];
-    return hits.slice(0, 8).map(i => ({ value: i.name, html: `<img class="icon" src="textures/items/${i.file}.png" width="16" height="16" alt=""><span class="opt-name">${esc(i.name)}</span>` }));
+    // Every word typed must be found, e.g. "wither schädel" finds "Wither-Skelettschädel".
+    const words = q.split(/\s+/).filter(Boolean);
+    const hits = q ? ITEMS.filter(i => words.every(w => i.find.includes(w))) : ITEMS.slice(0, 12);
+    // Best matches first: same name, name starts with the text, a word of the name starts with it,
+    // the name has it, then the rest (English name, old names). Same rank: common farm items, then A-Z.
+    const rank = i => i.low === q ? 0 : i.low.startsWith(q) ? 1
+      : i.low.split(/[\s\-(]+/).some(w => w.startsWith(words[0] || "")) ? 2 : i.low.includes(q) ? 3 : 4;
+    if (q) hits.sort((a, b) => rank(a) - rank(b) || a.i - b.i);
+    if (hits.length === 1 && hits[0].low === q) return [];
+    const icon = i => i.file ? `<img class="icon" src="textures/items/${i.file}.png" width="16" height="16" alt="" loading="lazy">` : farmIcon("icon faded");
+    return hits.slice(0, 40).map(i => ({ value: i.name, html: `${icon(i)}<span class="opt-name">${esc(i.name)}</span>` }));
   }
 
   function openMenu(input) {
