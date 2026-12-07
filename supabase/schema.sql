@@ -264,8 +264,8 @@ begin
     if v_amount is null or v_amount <= 0 or v_amount > 10000000 then
       raise exception 'Beim Output muss die Menge eine Zahl über 0 sein.';
     end if;
-    if char_length(v_item) < 1 or char_length(v_item) > 40 then
-      raise exception 'Beim Output fehlt der Name eines Items (höchstens 40 Zeichen).';
+    if char_length(v_item) < 1 or char_length(v_item) > 60 then
+      raise exception 'Beim Output fehlt der Name eines Items (höchstens 60 Zeichen).';
     end if;
     if v_per not in ('minute', 'hour', 'day') then
       raise exception 'Beim Output fehlt "pro Minute", "pro Stunde" oder "pro Tag".';
