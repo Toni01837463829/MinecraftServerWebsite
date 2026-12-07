@@ -1,5 +1,5 @@
 // Copies the data of your real Supabase project into the Docker test database, so the test website on
-// http://localhost:8080 shows your real players, clans, online timeline and farms.
+// http://localhost:8080 shows your real players, clans, online timeline, chat and farms.
 // Supabase is only READ (with the publishable key, which can only read), never changed.
 //
 //   cd docker
@@ -24,6 +24,7 @@ const TABLES = [
   { name: "clan_members", key: "uuid" },
   { name: "server_status", key: "id" },
   { name: "online_history", key: "time" },
+  { name: "chat_messages", key: "id" },
   { name: "farms", key: "id" },
   { name: "farm_images", key: "id", page: 10 },
 ];

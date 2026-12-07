@@ -4,6 +4,7 @@ The stats website for our Minecraft server (MineHosting). It reads the stats liv
 
 - who is **online** right now (and who is AFK),
 - an **online timeline** ("Online-Verlauf"): how many players were online, a green line with one point every 5 minutes. Drag to scroll, mouse wheel or two fingers to zoom, hover or tap the line to see how many were online at that time (no names, for privacy). Needs plugin 2.6 and the table `online_history` from `supabase/schema.sql`.
+- the **chat** of the server at the bottom of the start page: chat messages with the player's face and clan tag, and who joined, left or died. Newest at the bottom, like in the game; "Ältere Nachrichten laden" goes further back. Only the public chat: clan chat (`/cc`) and `/msg` are never saved. Needs plugin 2.7 and the table `chat_messages` from `supabase/schema.sql`. The plugin deletes lines older than 30 days (about 200 bytes per line, so even 1,000 lines a day are only about 6 MB).
 - a **Ruhmeshalle** (hall of fame) on the start page: places 1, 2 and 3 on every top list give a trophy, and the players with the most trophies are on top,
 - a **Rankings** page with all top lists ("Meiste ..."): most playtime, top builders, top miners, monster hunters, most advancements and more,
 - a **players** page with every player (sortable and searchable) and a page for each player,
@@ -63,7 +64,7 @@ It starts **empty**; your test Minecraft server on your PC fills it with your re
 docker compose run --rm import
 ```
 
-This copies the players, clans, online timeline and farms from your real Supabase project into the test database.
+This copies the players, clans, online timeline, chat and farms from your real Supabase project into the test database.
 It only **reads** Supabase (with the publishable key from the live website), it never changes it.
 The test data in Docker is replaced by the copy. Run it again any time to get the newest data.
 
@@ -73,7 +74,7 @@ The test data in Docker is replaced by the copy. Run it again any time to get th
 docker compose exec db psql -U postgres -f /demo-data.sql
 ```
 
-This adds made-up players, clans and 3 farms. Remove them again with `docker compose down -v`.
+This adds made-up players, clans, chat messages and 3 farms. Remove them again with `docker compose down -v`.
 
 **New tables** (like the farms) are added to your test database by itself at every `docker compose up`. Your test data stays.
 
