@@ -296,6 +296,7 @@ function render(navigated = true) {
   else if (page === "info") app.innerHTML = infoPage();
   else app.innerHTML = notices() + homePage();
   if (window.Timeline) window.Timeline.mount();
+  if (window.Chat) window.Chat.mount();
 }
 
 /** Messages for the server owner: not set up yet, or the last update failed. */
@@ -436,7 +437,8 @@ function homePage() {
       <h2><span class="title">${window.ICONS?.trophy_gold || ""}Ruhmeshalle</span> <a class="hint" href="#/rankings">Pokale aus allen Rankings →</a></h2>
       <p class="fame-intro">Platz 1, 2 und 3 in jedem Ranking gibt einen Pokal. Wer die meisten Pokale hat, steht oben.</p>
       ${fame.length ? `<ol class="fame">${fame.map(fameRow).join("")}</ol>` : `<p class="empty">Noch hat niemand einen Pokal.</p>`}
-    </section>`;
+    </section>
+    ${window.Chat ? window.Chat.slot() : ""}`;
 }
 
 function rankingsPage() {

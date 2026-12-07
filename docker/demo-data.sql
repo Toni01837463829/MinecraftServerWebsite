@@ -87,3 +87,38 @@ from t, (values
 ) v(title, description, dimension, x, y, z, outputs, builders, age)
 where not exists (select 1 from farms f where f.title = v.title)
 order by v.age desc;
+
+-- Chat box on the Übersicht page: made-up chat from yesterday and today. minutes = how long ago.
+insert into chat_messages (id, time, uuid, name, kind, message)
+select gen_random_uuid(), t.now - v.minutes * 60000, v.uuid::uuid, v.name, v.kind, v.message
+from t, (values
+  (1500, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'join',  ''),
+  (1497, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'chat',  'n abend zusammen'),
+  (1490, '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'chat',  'abend! wer kommt mit ins ende?'),
+  (1489, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'chat',  'bin dabei, hab aber nur eisenrüstung'),
+  (1470, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'death', ''),
+  (1469, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'chat',  'okay der enderman war schneller als ich'),
+  (1420, '44444444-4444-4444-8444-444444444444', 'Nachtwache',   'quit',  ''),
+  (205,  '66666666-6666-4666-8666-666666666666', 'Neuling',      'first_join', ''),
+  (204,  '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'willkommen auf dem server! 👋'),
+  (203,  '66666666-6666-4666-8666-666666666666', 'Neuling',      'chat',  'danke :) wo ist der spawn?'),
+  (202,  '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'einfach dem weg nach norden folgen, bei x 0 z 0'),
+  (201,  '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'und schau mal auf die website, da stehen alle farms'),
+  (150,  '66666666-6666-4666-8666-666666666666', 'Neuling',      'quit',  ''),
+  (64,   '33333333-3333-4333-8333-333333333333', 'Farmerin',     'join',  ''),
+  (63,   '33333333-3333-4333-8333-333333333333', 'Farmerin',     'chat',  'hat jemand knochenmehl übrig?'),
+  (61,   '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'join',  ''),
+  (60,   '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'chat',  'in der clan-truhe sind noch 2 stacks'),
+  (59,   '33333333-3333-4333-8333-333333333333', 'Farmerin',     'chat',  'perfekt danke!!'),
+  (31,   '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'join',  ''),
+  (30,   '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'die eisenfarm ist fertig, 380 barren pro stunde 🎉'),
+  (29,   '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'chat',  'krass, gg'),
+  (29,   '33333333-3333-4333-8333-333333333333', 'Farmerin',     'chat',  'wie viele golems sind da drin?'),
+  (28,   '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'gerade 6, bitte die dorfbewohner oben nicht wegnehmen'),
+  (12,   '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'death', ''),
+  (11,   '22222222-2222-4222-8222-222222222222', 'Steinbrecher', 'chat',  'lava. schon wieder. meine diamantspitzhacke 😭'),
+  (10,   '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'f'),
+  (4,    '33333333-3333-4333-8333-333333333333', 'Farmerin',     'chat',  'ich geh kurz afk, essen'),
+  (1,    '11111111-1111-4111-8111-111111111111', 'Baumeisterin', 'chat',  'wer hilft heute abend beim neuen spawn-bahnhof?')
+) v(minutes, uuid, name, kind, message)
+where not exists (select 1 from chat_messages);

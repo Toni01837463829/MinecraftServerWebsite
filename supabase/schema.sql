@@ -85,12 +85,26 @@ create table if not exists public.online_history (
   players jsonb not null default '[]'::jsonb
 );
 
+-- Chat box on the Übersicht page (plugin version 2.7): the public chat and who joined, left or died.
+-- kind: chat, join, first_join, quit or death. message is only filled for chat (at most 256 characters).
+-- Clan chat (/cc) and /msg are never saved. The plugin deletes lines older than supabase.chat-keep-days
+-- (default 30 days). One line uses about 200 bytes in the database (with its indexes).
+create table if not exists public.chat_messages (
+  id uuid primary key,
+  time bigint not null,
+  uuid uuid,
+  name text not null default '',
+  kind text not null default 'chat',
+  message text not null default ''
+);
+create index if not exists chat_messages_time on public.chat_messages (time desc);
+
 -- Access rights. New Supabase projects don't open new tables to the API automatically, so this is needed.
 grant usage on schema public to anon, authenticated, service_role;
 grant select on public.players, public.online_players, public.clans, public.clan_members, public.server_status,
-  public.online_history to anon, authenticated;
+  public.online_history, public.chat_messages to anon, authenticated;
 grant all on public.players, public.online_players, public.clans, public.clan_members, public.server_status,
-  public.online_history to service_role;
+  public.online_history, public.chat_messages to service_role;
 
 -- Row Level Security: everyone may read, nobody may write with the publishable key.
 -- (The secret key skips these rules, that's how the plugin can write.)
@@ -100,6 +114,7 @@ alter table public.clans enable row level security;
 alter table public.clan_members enable row level security;
 alter table public.server_status enable row level security;
 alter table public.online_history enable row level security;
+alter table public.chat_messages enable row level security;
 
 drop policy if exists "Everyone can read" on public.players;
 create policy "Everyone can read" on public.players for select to anon, authenticated using (true);
@@ -113,6 +128,8 @@ drop policy if exists "Everyone can read" on public.server_status;
 create policy "Everyone can read" on public.server_status for select to anon, authenticated using (true);
 drop policy if exists "Everyone can read" on public.online_history;
 create policy "Everyone can read" on public.online_history for select to anon, authenticated using (true);
+drop policy if exists "Everyone can read" on public.chat_messages;
+create policy "Everyone can read" on public.chat_messages for select to anon, authenticated using (true);
 
 -- ---------------------------------------------------------------- Farms (the "Farms" page of the website)
 --
